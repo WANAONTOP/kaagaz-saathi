@@ -1,0 +1,24 @@
+name: Judge startup
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  clean-checkout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: docker compose up --build --wait --wait-timeout 90
+      - name: Open the app and its packaged assets on the published port
+        run: |
+          curl -fsS http://localhost:3000/ | grep -F 'id="mic"'
+          curl -fsS http://localhost:3000/app.mjs >/dev/null
+          curl -fsS http://localhost:3000/speech/indian-english.tar.gz | tar -tz > /tmp/model-files
+          grep -F 'model/am/final.mdl' /tmp/model-files
+          curl -fsS http://localhost:3000/practice-notice.png >/dev/null
+      - if: always()
+        run: docker compose down

@@ -1,0 +1,10 @@
+Kaagaz Saathi packages Tesseract.js 6.0.1, its Tesseract.js-core builds,
+and traineddata packages for English, Hindi, Tamil, and Bengali.
+Tesseract.js, Tesseract.js-core, and the model data are licensed under
+the Apache License, Version 2.0. The accompanying license files and
+bundle notices apply. Source and model provenance:
+
+https://github.com/naptha/tesseract.js/tree/v6.0.1
+https://github.com/naptha/tesseract.js-core
+https://github.com/naptha/tessdata
+https://github.com/tesseract-ocr/tessdata_best

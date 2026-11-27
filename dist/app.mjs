@@ -1,0 +1,877 @@
+import { caseDetails, chooseText, guides, handoffs, language, prompts, services, sources } from './catalog.mjs';
+import { localize } from './copy.mjs';
+import { confirmationAnswer, differentScholarshipStatus, guideFor, mentionsUnsupportedService, questions, readCommand, readDetail, resolveService } from './guidance.mjs';
+import { redactNumbers } from './privacy.mjs';
+import { confirmationSummaries, spokenChoice } from './voice.mjs';
+import { isSupportedPhoto, readPhoto } from './photo.mjs';
+import { canListenLocally, LocalEnglishRecognition } from './local-speech.mjs';
+import { readCases, removeCase, saveCase, storageKey } from './saved.mjs';
+
+const get = (id) => document.getElementById(id);
+const ui = {
+  form: get('ask-form'), message: get('message'), reply: get('reply'), feedback: get('input-feedback'),
+  mic: get('mic'), micLabel: get('mic-label'), language: get('language'),
+  upload: get('upload'), file: get('image-upload'), submit: get('submit'),
+  saved: get('saved-dialog'), savedList: get('saved-list'), savedCount: get('saved-count'),
+  sample: get('sample-dialog'), sampleImage: get('sample-image'),
+  share: get('share-dialog'), shareText: get('share-text'), shareFeedback: get('share-feedback')
+};
+const languageKey = 'kaagaz-saathi.language.v1';
+const sampleUrl = new URL('./practice-notice.png', import.meta.url);
+
+const state = {
+  lang: preferredLanguage(),
+  reply: null,
+  plan: null,
+  recognition: null,
+  micTimer: null,
+  voiceSession: false,
+  pendingVoice: null,
+  autoRead: false,
+  sound: null,
+  soundTimer: null,
+  photoJob: null,
+  feedback: null
+};
+
+function preferredLanguage() {
+  try {
+    const stored = localStorage.getItem(languageKey);
+    if (Object.hasOwn(language, stored)) return stored;
+  } catch {
+    // The app can run without browser storage.
+  }
+  return 'en';
+}
+
+const word = (key, values) => localize(key, state.lang, values);
+const value = (translations) => chooseText(translations, state.lang);
+const number = (amount) => new Intl.NumberFormat(language[state.lang].locale).format(amount);
+
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+
+function icon(name) {
+  const node = element('span', '', 'icon icon-' + name);
+  node.setAttribute('aria-hidden', 'true');
+  return node;
+}
+
+function button(label, action, variant = 'secondary', glyph) {
+  const node = element('button', '', 'button button-' + variant);
+  node.type = 'button';
+  if (glyph) node.append(icon(glyph));
+  node.append(element('span', label));
+  node.addEventListener('click', action);
+  return node;
+}
+
+function showFeedback(key, error = false) {
+  state.feedback = key ? { key, error } : null;
+  ui.feedback.textContent = key ? word(key) : '';
+  ui.feedback.classList.toggle('error', error);
+}
+
+function savedCases(onError = false) {
+  try {
+    return readCases(localStorage);
+  } catch {
+    if (onError) showFeedback('storageError', true);
+    return [];
+  }
+}
+
+function renderMenu() {
+  const examples = get('examples');
+  const icons = { scholarship: 'doc', pension: 'list', ration: 'ration' };
+  examples.replaceChildren(...Object.entries(services).map(([id, service]) => {
+    const option = element('button', '', 'example-item');
+    option.type = 'button';
+    option.dataset.sample = id;
+    const picture = element('span', '', 'example-icon');
+    picture.append(icon(icons[id]));
+    const copy = element('span', '', 'example-copy');
+    copy.append(element('strong', value(service.title)), element('span', value(service.subtitle)));
+    option.append(picture, copy);
+    option.addEventListener('click', () => {
+      clearConversation();
+      handleInput(value(service.sample), null);
+    });
+    return option;
+  }));
+}
+
+function translatePage() {
+  document.documentElement.lang = language[state.lang].locale;
+  ui.language.value = state.lang;
+  for (const node of document.querySelectorAll('[data-copy]')) node.textContent = word(node.dataset.copy);
+  for (const node of document.querySelectorAll('[data-aria]')) node.setAttribute('aria-label', word(node.dataset.aria));
+  ui.message.placeholder = word('placeholder');
+  ui.file.setAttribute('aria-label', word('photo'));
+  ui.reply.setAttribute('aria-label', word('guidance'));
+  ui.sampleImage.alt = word('sampleAlt');
+  renderMenu();
+  renderSaved();
+  renderReply();
+  syncInput();
+  if (state.feedback) showFeedback(state.feedback.key, state.feedback.error);
+}
+
+function syncInput() {
+  get('local-voice-option').hidden = state.lang !== 'en' || !canListenLocally();
+  const recording = state.recognition !== null;
+  ui.mic.setAttribute('aria-pressed', String(recording || state.voiceSession));
+  ui.micLabel.textContent = word(state.voiceSession ? 'endVoice' : (recording ? 'stopMic' : 'tapSpeak'));
+  const hint = recording ? 'listening' : (recognitionEngine() ? 'micHint' : 'micUnavailable');
+  get('mic-help').textContent = word(hint);
+  ui.mic.disabled = Boolean(state.photoJob);
+  ui.upload.disabled = Boolean(state.photoJob || recording);
+  ui.submit.disabled = Boolean(state.photoJob || recording);
+}
+
+function stopRecognition() {
+  const active = state.recognition;
+  state.recognition = null;
+  clearTimeout(state.micTimer);
+  state.micTimer = null;
+  if (active) {
+    try { active.abort(); } catch { /* It may already have ended. */ }
+  }
+  syncInput();
+}
+
+function endConversationVoice() {
+  state.voiceSession = false;
+  state.pendingVoice = null;
+  stopRecognition();
+  stopSound();
+}
+
+function micTimeout(listener, duration) {
+  clearTimeout(state.micTimer);
+  state.micTimer = setTimeout(() => {
+    if (state.recognition === listener) {
+      endConversationVoice();
+      showFeedback('micTimeout', true);
+    }
+  }, duration);
+}
+
+function recognitionEngine() {
+  const native = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (state.lang === 'en' && canListenLocally() && (get('local-voice').checked || !native)) return LocalEnglishRecognition;
+  return native;
+}
+
+function useMicrophone() {
+  if (state.voiceSession) {
+    endConversationVoice();
+    showFeedback(null);
+    return;
+  }
+  if (state.recognition) {
+    try {
+      const active = state.recognition;
+      active.stop();
+      if (state.recognition === active) micTimeout(active, 3000);
+    } catch {
+      stopRecognition();
+    }
+    return;
+  }
+  stopSound();
+  const Recognizer = recognitionEngine();
+  if (!Recognizer) {
+    showFeedback('micUnavailable', true);
+    ui.message.focus();
+    return;
+  }
+  if (get('voice-mode').checked) {
+    state.voiceSession = true;
+    state.autoRead = true;
+    syncInput();
+    speak(word('voiceIntro'), 'voiceIntro', listenAgain);
+    return;
+  }
+  startListening();
+}
+
+function listenAgain() {
+  if (state.voiceSession && !document.hidden && !document.querySelector('dialog[open]')) startListening();
+}
+
+function startListening() {
+  const Recognizer = recognitionEngine();
+  let listener;
+  try {
+    listener = new Recognizer();
+    listener.lang = language[state.lang].locale;
+    listener.continuous = false;
+    listener.interimResults = false;
+    listener.maxAlternatives = 1;
+    listener.onstart = () => {
+      if (state.recognition !== listener) return;
+      showFeedback(null);
+      micTimeout(listener, 15_000);
+      syncInput();
+    };
+    listener.onspeechstart = () => {
+      if (state.recognition === listener) micTimeout(listener, 24_000);
+    };
+    listener.onresult = (event) => {
+      if (state.recognition !== listener) return;
+      const text = Array.from(event.results, (result) => result[0]?.transcript ?? '').join(' ').trim();
+      if (!text) return;
+      stopRecognition();
+      state.autoRead = true;
+      const safeText = redactNumbers(text).slice(0, ui.message.maxLength);
+      if (state.voiceSession) {
+        receiveVoiceTurn(safeText);
+        return;
+      }
+      ui.message.value = safeText;
+      showFeedback('micReady');
+      ui.message.focus();
+    };
+    listener.onerror = (event) => {
+      if (state.recognition !== listener) return;
+      endConversationVoice();
+      const key = ['not-allowed', 'service-not-allowed', 'audio-capture'].includes(event.error) ? 'micDenied' : 'micFailed';
+      showFeedback(key, true);
+    };
+    listener.onend = () => {
+      if (state.recognition !== listener) return;
+      endConversationVoice();
+      showFeedback('micFailed', true);
+    };
+    state.recognition = listener;
+    showFeedback(null);
+    syncInput();
+    const local = Recognizer === LocalEnglishRecognition;
+    if (local) get('mic-help').textContent = 'Preparing on-device recognition. Speak when this says Listening…';
+    micTimeout(listener, local ? 90_000 : 12_000);
+    listener.start();
+  } catch {
+    endConversationVoice();
+    showFeedback('micDenied', true);
+  }
+}
+
+function currentQuestion(input) {
+  if (state.reply?.kind === 'question') return state.reply;
+  if (state.plan?.guideId === 'scholarship-remark') return { question: 'scholarship' };
+  if (guides[state.plan?.guideId]?.topic === 'scholarship' && differentScholarshipStatus(input)) return { question: 'scholarship' };
+  return null;
+}
+
+function receiveVoiceTurn(text) {
+  if (state.pendingVoice) {
+    const confirmation = confirmationAnswer(text);
+    if (!confirmation) {
+      showFeedback('voiceYesNo');
+      speak(word('voiceYesNo'), 'voiceYesNo', listenAgain);
+      return;
+    }
+    const pending = state.pendingVoice;
+    state.pendingVoice = null;
+    if (confirmation === 'yes') handleInput(pending.text, pending.choice);
+    else {
+      ui.message.value = '';
+      showFeedback('voiceRetry');
+      speak(word('voiceRetry'), 'voiceRetry', listenAgain);
+    }
+    return;
+  }
+  const previous = currentQuestion(text);
+  const choice = spokenChoice(previous?.question, text);
+  const action = inputAction(text, choice);
+  const route = action ? null : guideFor(text, { previous, answer: choice });
+  const key = action ?? route.id ?? route.reason ?? route.question;
+  state.pendingVoice = { text, choice };
+  ui.message.value = text;
+  const confirmation = word('confirmVoice', { summary: confirmationSummaries(state.lang)[key] });
+  showFeedback(null);
+  ui.feedback.textContent = confirmation;
+  speak(confirmation, 'confirm-' + key, listenAgain);
+}
+
+function speakerButton() {
+  const active = Boolean(state.sound);
+  const node = button(word(active ? 'stopAudio' : 'listen'), () => {
+    if (state.voiceSession) endConversationVoice();
+    else if (state.sound) stopSound();
+    else speakReply();
+  }, 'secondary button-small', 'audio');
+  node.dataset.listen = '';
+  return node;
+}
+
+function refreshSpeaker() {
+  const node = ui.reply.querySelector('[data-listen]');
+  if (node) node.lastElementChild.textContent = word(state.sound ? 'stopAudio' : 'listen');
+}
+
+function stopSound() {
+  clearTimeout(state.soundTimer);
+  const active = state.sound;
+  if (!active) return;
+  state.sound = null;
+  if (active instanceof HTMLAudioElement) active.pause();
+  else window.speechSynthesis?.cancel();
+  refreshSpeaker();
+}
+
+function endSound(active) {
+  if (state.sound !== active) return;
+  clearTimeout(state.soundTimer);
+  state.sound = null;
+  refreshSpeaker();
+}
+
+function watchSound(active) {
+  state.soundTimer = setTimeout(() => {
+    if (state.sound !== active) return;
+    endConversationVoice();
+    showFeedback('speakFail', true);
+  }, 90_000);
+}
+
+function playClip(clip, after) {
+  if (!clip) {
+    showFeedback('speakFail', true);
+    return;
+  }
+  const audio = new Audio(new URL('./audio/' + state.lang + '/' + clip + '.mp3', import.meta.url));
+  state.sound = audio;
+  watchSound(audio);
+  refreshSpeaker();
+  audio.addEventListener('ended', () => {
+    if (state.sound !== audio) return;
+    endSound(audio);
+    after?.();
+  }, { once: true });
+  const onFailure = () => {
+    if (state.sound !== audio) return;
+    endConversationVoice();
+    showFeedback('speakFail', true);
+  };
+  audio.addEventListener('error', onFailure, { once: true });
+  audio.play().catch(onFailure);
+}
+
+function speak(text, clip, after) {
+  if (!text) return;
+  stopRecognition();
+  stopSound();
+  const engine = window.speechSynthesis;
+  const requested = language[state.lang].locale.toLowerCase();
+  const voices = engine?.getVoices() ?? [];
+  const match = voices.find((voice) => voice.lang.toLowerCase() === requested && voice.localService) ??
+    voices.find((voice) => voice.lang.toLowerCase().split('-')[0] === state.lang && voice.localService);
+  if (!match || typeof SpeechSynthesisUtterance === 'undefined') {
+    playClip(clip, after);
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.voice = match;
+  utterance.lang = requested;
+  utterance.rate = .95;
+  state.sound = utterance;
+  watchSound(utterance);
+  refreshSpeaker();
+  utterance.onend = () => {
+    if (state.sound !== utterance) return;
+    endSound(utterance);
+    after?.();
+  };
+  utterance.onerror = () => {
+    if (state.sound !== utterance) return;
+    endSound(utterance);
+    playClip(clip, after);
+  };
+  try {
+    engine.speak(utterance);
+  } catch {
+    endSound(utterance);
+    playClip(clip, after);
+  }
+}
+
+function speakReply() {
+  const result = state.reply;
+  if (!result) return;
+  if (result.kind === 'question') {
+    const prompt = prompts[result.question];
+    speak(value(prompt.text) + ' ' + questions[result.question].map((id) => value(prompt.choices[id])).join('. '),
+      'question-' + result.question, listenAgain);
+  } else if (result.kind === 'support') {
+    const help = handoffs[result.reason];
+    speak(value(help.title) + '. ' + value(help.detail), 'help-' + result.reason, endConversationVoice);
+  } else if (state.plan) {
+    const entry = guides[state.plan.guideId];
+    const step = entry.steps[state.plan.completed];
+    const detail = caseDetails[state.plan.detail];
+    const instruction = step ? value(step.title) + '. ' + value(step.instructions) : word('doneText');
+    const text = step && detail ? value(detail.description) + ' ' + instruction : instruction;
+    const suffix = detail ? '-' + state.plan.detail : '';
+    const after = step && state.voiceSession
+      ? () => speak(word('voiceStepHint'), 'voiceStepHint', listenAgain)
+      : endConversationVoice;
+    speak(text, step ? state.plan.guideId + '-' + state.plan.completed + suffix : 'complete', after);
+  }
+}
+
+function sourceLink(id) {
+  const source = sources[id];
+  const link = element('a', value(source.title), 'source-link');
+  link.href = source.url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function addSource(card, id) {
+  card.append(element('p', word('source'), 'source-note'), sourceLink(id));
+}
+
+function progress(plan) {
+  const total = guides[plan.guideId].steps.length;
+  return word('stepX', { number: number(Math.min(plan.completed + 1, total)), total: number(total) });
+}
+
+function renderReply() {
+  const result = state.reply;
+  ui.reply.hidden = !result;
+  get('new-case').hidden = !result;
+  ui.reply.replaceChildren();
+  if (!result) return;
+  const header = element('div', '', 'reply-header');
+  if (result.kind === 'question') {
+    const prompt = prompts[result.question];
+    header.append(element('h3', value(prompt.text)), speakerButton());
+    ui.reply.append(header);
+    if (result.question === 'service') ui.reply.append(element('p', word('unsupported')));
+    const options = element('div', '', 'choices');
+    for (const option of questions[result.question]) {
+      options.append(button(value(prompt.choices[option]), () => {
+        endConversationVoice();
+        handleInput('', option);
+      }));
+    }
+    ui.reply.append(options);
+    return;
+  }
+  if (result.kind === 'support') {
+    const handoff = handoffs[result.reason];
+    header.append(element('h3', value(handoff.title)), speakerButton());
+    const detail = element('div', '', 'next-card');
+    detail.append(element('p', value(handoff.detail)));
+    addSource(detail, result.sourceId);
+    ui.reply.append(header, detail);
+    return;
+  }
+
+  const running = state.plan;
+  const guide = guides[running.guideId];
+  const step = guide.steps[running.completed];
+  header.append(element('h3', value(services[guide.topic].title)), speakerButton());
+  ui.reply.append(header, element('p', value(guide.summary)));
+  if (running.detail) {
+    const marker = element('p', '', 'case-detail');
+    marker.append(element('strong', word('yourRemark') + ' · '), document.createTextNode(value(caseDetails[running.detail].description)));
+    ui.reply.append(marker);
+  }
+  const card = element('div', '', 'next-card');
+  if (step) {
+    card.append(
+      element('p', progress(running), 'next-label'),
+      element('h3', value(step.title)),
+      element('p', value(step.instructions))
+    );
+    addSource(card, step.source);
+    if (running.guideId === 'scholarship-basic') card.append(document.createElement('br'), sourceLink('nsphelp'));
+  } else {
+    card.append(element('h3', word('done')), element('p', word('doneText')));
+    addSource(card, guide.steps.at(-1).source);
+  }
+  ui.reply.append(card);
+  const actions = element('div', '', 'result-actions');
+  if (step) {
+    const label = running.guideId === 'scholarship-remark' ? 'foundRemark' : 'finish';
+    actions.append(button(word(label), () => {
+      endConversationVoice();
+      completeStep();
+    }, 'primary', 'check'));
+  }
+  if (!running.id) actions.append(button(word('save'), saveCurrent, 'secondary', 'bookmark'));
+  else actions.append(element('span', word('savedHere'), 'source-note'));
+  actions.append(button(word('share'), showShare, 'secondary'));
+  ui.reply.append(actions);
+  if (running.completed > 0) {
+    const past = element('ol', '', 'completed-list');
+    past.setAttribute('aria-label', word('yourProgress'));
+    for (const completed of guide.steps.slice(0, running.completed)) {
+      past.append(element('li', value(completed.title)));
+    }
+    ui.reply.append(past);
+  }
+}
+
+function revealReply() {
+  renderReply();
+  if (ui.reply.hidden) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ui.reply.focus({ preventScroll: true });
+  ui.reply.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'instant' : 'smooth' });
+  if (state.autoRead) speakReply();
+}
+
+function applyResult(result, input) {
+  const old = state.plan;
+  state.reply = result;
+  state.plan = null;
+  if (result.kind === 'plan') {
+    const detail = readDetail(input, result.id);
+    if (old?.guideId === result.id) {
+      state.plan = old;
+      if (detail && detail !== old.detail) {
+        state.plan.detail = detail;
+        if (old.id) persistPlan(old.id);
+      }
+    } else {
+      state.plan = { guideId: result.id, completed: 0 };
+      if (detail) state.plan.detail = detail;
+      if (old?.guideId === 'scholarship-remark' && old.id && guides[result.id].topic === 'scholarship') {
+        persistPlan(old.id);
+      }
+    }
+  }
+  revealReply();
+}
+
+function clearConversation() {
+  endConversationVoice();
+  state.photoJob = null;
+  state.autoRead = false;
+  state.plan = null;
+  state.reply = null;
+  ui.message.value = '';
+  showFeedback(null);
+  syncInput();
+  renderReply();
+}
+
+function inputAction(input, answer) {
+  if (answer || mentionsUnsupportedService(input)) return null;
+  if (currentQuestion(input)?.question === 'scholarship' && differentScholarshipStatus(input)) return null;
+  const command = readCommand(input);
+  if (command === 'resume' || command === 'deadline') return command;
+  const topic = resolveService(input);
+  if (state.reply?.kind === 'plan' && (!topic || topic === guides[state.plan.guideId].topic)) {
+    if (command === 'done' && state.plan.completed >= guides[state.plan.guideId].steps.length) return 'repeat';
+    if (!topic && (command === 'repeat' || command === 'done')) return command;
+    if (!topic && state.plan.guideId !== 'scholarship-remark') return 'followUp';
+  }
+  if (state.reply?.kind === 'question' && !topic && command === 'repeat') return 'repeat';
+  return null;
+}
+
+function handleInput(input, answer) {
+  stopSound();
+  showFeedback(null);
+  if (!input && !answer) {
+    showFeedback('enter', true);
+    ui.message.focus();
+    return;
+  }
+  ui.message.value = '';
+  const command = inputAction(input, answer);
+  if (command === 'resume') {
+    openSaved(true);
+    return;
+  }
+  if (command === 'deadline') {
+    showFeedback('deadline');
+    const service = resolveService(input) ?? state.reply?.question ?? guides[state.plan?.guideId]?.topic;
+    if (service === 'scholarship') ui.feedback.append(' ', sourceLink('nspDates'));
+    if (state.autoRead) speak(word('deadline'), 'deadline', listenAgain);
+    return;
+  }
+  if (command === 'done') {
+    completeStep();
+    return;
+  }
+  if (command === 'repeat') {
+    speakReply();
+    return;
+  }
+  if (command === 'followUp') {
+    showFeedback('followUp');
+    if (state.voiceSession) speak(word('followUp'), 'followUp', listenAgain);
+    return;
+  }
+  const previous = currentQuestion(input);
+  applyResult(guideFor(input, { previous, answer }), input);
+}
+
+function persistPlan(id) {
+  const current = state.plan;
+  try {
+    state.plan = saveCase(localStorage, { ...current, id, updatedAt: Date.now() });
+    renderSaved();
+    return true;
+  } catch {
+    showFeedback('storageError', true);
+    return false;
+  }
+}
+
+function saveCurrent() {
+  if (!state.plan || state.plan.id) return;
+  const id = globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  if (persistPlan(id)) {
+    renderReply();
+    showFeedback('savedHere');
+    ui.reply.focus({ preventScroll: true });
+  }
+}
+
+function completeStep() {
+  const running = state.plan;
+  if (!running || running.completed >= guides[running.guideId].steps.length) return;
+  stopSound();
+  if (running.guideId === 'scholarship-remark') {
+    state.reply = { kind: 'question', question: 'scholarship' };
+    revealReply();
+    return;
+  }
+  running.completed += 1;
+  if (running.id) persistPlan(running.id);
+  revealReply();
+}
+
+function resumeCase(record) {
+  if (ui.saved.open) ui.saved.close();
+  stopRecognition();
+  stopSound();
+  showFeedback(null);
+  state.photoJob = null;
+  ui.message.value = '';
+  syncInput();
+  state.plan = { ...record };
+  state.reply = { kind: 'plan', id: record.guideId };
+  revealReply();
+}
+
+function renderSaved() {
+  const entries = savedCases();
+  ui.savedCount.hidden = !entries.length;
+  ui.savedCount.textContent = number(entries.length);
+  ui.savedList.replaceChildren();
+  if (!entries.length) {
+    ui.savedList.append(element('p', word('emptySaved')));
+    return;
+  }
+  const formatter = new Intl.DateTimeFormat(language[state.lang].locale, { dateStyle: 'medium' });
+  for (const entry of entries) {
+    const guide = guides[entry.guideId];
+    const complete = entry.completed >= guide.steps.length;
+    const card = element('div', '', 'saved-entry');
+    const detail = element('div');
+    detail.append(
+      element('strong', value(services[guide.topic].title)),
+      element('p', (complete ? word('done') : progress(entry)) + ' · ' + formatter.format(entry.updatedAt))
+    );
+    const actions = element('div', '', 'saved-entry-actions');
+    const open = button(word(complete ? 'view' : 'resume'), () => resumeCase(entry));
+    const remove = button(word('delete'), () => {
+      try {
+        removeCase(localStorage, entry.id);
+        if (state.plan?.id === entry.id) {
+          state.plan = { ...state.plan, id: undefined };
+          renderReply();
+        }
+        renderSaved();
+        ui.saved.querySelector('.icon-button').focus();
+        showFeedback('removed');
+      } catch {
+        showFeedback('storageError', true);
+      }
+    }, 'text delete-case');
+    actions.append(open, remove);
+    card.append(detail, actions);
+    ui.savedList.append(card);
+  }
+}
+
+function openSaved(preferResume = false) {
+  const entries = savedCases(true);
+  if (preferResume && entries.length === 1) {
+    resumeCase(entries[0]);
+    return;
+  }
+  renderSaved();
+  endConversationVoice();
+  if (!ui.saved.open) ui.saved.showModal();
+}
+
+function showShare() {
+  const running = state.plan;
+  if (!running) return;
+  endConversationVoice();
+  const guide = guides[running.guideId];
+  const step = guide.steps[running.completed];
+  ui.shareText.value = [
+    'Kaagaz Saathi · ' + value(services[guide.topic].title), '',
+    step ? value(step.title) : word('done'),
+    ...(step && running.detail ? [value(caseDetails[running.detail].description)] : []),
+    step ? value(step.instructions) : word('doneText'), '',
+    sources[(step ?? guide.steps.at(-1)).source].url
+  ].join('\n');
+  const whatsapp = new URL('https://wa.me/');
+  whatsapp.searchParams.set('text', ui.shareText.value);
+  get('share-whatsapp').href = whatsapp.href;
+  ui.shareFeedback.textContent = '';
+  get('share-device').hidden = typeof navigator.share !== 'function';
+  if (!ui.share.open) ui.share.showModal();
+}
+
+async function copyShare() {
+  try {
+    await navigator.clipboard.writeText(ui.shareText.value);
+    ui.shareFeedback.textContent = word('copied');
+  } catch {
+    ui.shareText.focus();
+    ui.shareText.select();
+    ui.shareFeedback.textContent = word('copyFallback');
+  }
+}
+
+async function shareWithDevice() {
+  try {
+    await navigator.share({ title: 'Kaagaz Saathi', text: ui.shareText.value });
+  } catch (error) {
+    if (error.name !== 'AbortError') await copyShare();
+  }
+}
+
+async function handlePhoto(file) {
+  if (!isSupportedPhoto(file)) {
+    showFeedback('photoType', true);
+    return;
+  }
+  if (state.photoJob) return;
+  endConversationVoice();
+  const job = {};
+  state.photoJob = job;
+  syncInput();
+  showFeedback('reading');
+  try {
+    const text = await readPhoto(file, language[state.lang].ocr);
+    if (state.photoJob !== job) return;
+    if (!text) {
+      showFeedback('photoError', true);
+      return;
+    }
+    ui.message.value = redactNumbers(text).slice(0, ui.message.maxLength);
+    showFeedback('readingReady');
+    ui.message.focus();
+  } catch {
+    if (state.photoJob === job) showFeedback('photoError', true);
+  } finally {
+    if (state.photoJob === job) {
+      state.photoJob = null;
+      syncInput();
+    }
+  }
+}
+
+function openSample() {
+  endConversationVoice();
+  ui.sampleImage.src = sampleUrl.href;
+  ui.sample.showModal();
+}
+
+async function useSample() {
+  ui.sample.close();
+  clearConversation();
+  const job = {};
+  state.photoJob = job;
+  syncInput();
+  showFeedback('reading');
+  try {
+    const result = await fetch(sampleUrl);
+    if (!result.ok) throw new Error('Practice image failed to load');
+    const file = await result.blob();
+    if (state.photoJob !== job) return;
+    state.photoJob = null;
+    await handlePhoto(file);
+  } catch {
+    if (state.photoJob === job) {
+      state.photoJob = null;
+      syncInput();
+      showFeedback('sampleMissing', true);
+    }
+  }
+}
+
+ui.language.addEventListener('change', () => {
+  if (!Object.hasOwn(language, ui.language.value)) return;
+  endConversationVoice();
+  state.lang = ui.language.value;
+  try { localStorage.setItem(languageKey, state.lang); } catch { /* Keep it for this session. */ }
+  translatePage();
+});
+ui.form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!state.photoJob && !state.recognition) {
+    endConversationVoice();
+    handleInput(redactNumbers(ui.message.value.trim()), null);
+  }
+});
+ui.message.addEventListener('input', () => { if (state.voiceSession) endConversationVoice(); });
+get('voice-mode').addEventListener('change', endConversationVoice);
+get('local-voice').addEventListener('change', endConversationVoice);
+document.addEventListener('visibilitychange', () => { if (document.hidden) endConversationVoice(); });
+ui.mic.addEventListener('click', useMicrophone);
+ui.upload.addEventListener('click', () => ui.file.click());
+ui.file.addEventListener('change', () => {
+  const file = ui.file.files[0];
+  ui.file.value = '';
+  if (file) handlePhoto(file);
+});
+get('new-case').addEventListener('click', () => {
+  clearConversation();
+  ui.mic.focus();
+});
+get('saved-open').addEventListener('click', () => openSaved());
+get('sample-open').addEventListener('click', openSample);
+get('sample-use').addEventListener('click', useSample);
+get('sample-download').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = sampleUrl.href;
+  link.download = 'kaagaz-saathi-practice-notice.png';
+  link.click();
+});
+get('share-copy').addEventListener('click', copyShare);
+get('share-device').addEventListener('click', shareWithDevice);
+window.addEventListener('storage', (event) => {
+  if (event.key !== storageKey) return;
+  renderSaved();
+  if (!state.plan?.id) return;
+  const latest = savedCases().find((item) => item.id === state.plan.id);
+  if (!latest) {
+    state.plan = { ...state.plan, id: undefined };
+    renderReply();
+  } else if (latest.guideId !== state.plan.guideId || latest.completed > state.plan.completed || latest.detail !== state.plan.detail) {
+    stopSound();
+    state.plan = latest;
+    state.reply = { kind: 'plan', id: latest.guideId };
+    renderReply();
+  }
+});
+translatePage();

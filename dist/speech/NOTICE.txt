@@ -1,0 +1,13 @@
+Speech engine: vosk-browser 0.0.8, published by Carlos O'Reilly.
+https://www.npmjs.com/package/vosk-browser
+https://github.com/ccoreilly/vosk-browser
+Unmodified npm browser bundle. It includes Vosk and Kaldi compiled to WebAssembly.
+https://github.com/alphacep/vosk-api
+https://github.com/kaldi-asr/kaldi
+
+Indian English acoustic model: Alpha Cephei, vosk-model-small-en-in-0.4.
+https://alphacephei.com/vosk/models
+https://alphacephei.com/vosk/models/vosk-model-small-en-in-0.4.zip
+Model files are unchanged and repackaged as a browser-readable tar.gz.
+The wrapper and model are distributed under Apache License 2.0.
+See LICENSE-Apache-2.0.txt and notices in the upstream distribution.
