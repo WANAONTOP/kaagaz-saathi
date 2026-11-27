@@ -20,5 +20,12 @@ jobs:
           curl -fsS http://localhost:3000/speech/indian-english.tar.gz | tar -tz > /tmp/model-files
           grep -F 'model/am/final.mdl' /tmp/model-files
           curl -fsS http://localhost:3000/practice-notice.png >/dev/null
+      - name: Check a spoken question against the running container
+        env:
+          KAAGAZ_PREVIEW_URL: http://localhost:3000/
+        run: |
+          npm ci
+          npx playwright-core install --with-deps chromium --only-shell
+          node --test tests/offline-voice.test.mjs
       - if: always()
         run: docker compose down

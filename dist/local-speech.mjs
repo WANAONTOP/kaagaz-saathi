@@ -32,6 +32,9 @@ export function canListenLocally() {
 }
 
 export class LocalEnglishRecognition {
+  constructor(confirming = false) {
+    this.confirming = confirming;
+  }
   async start() {
     this.active = true;
     try {
@@ -47,7 +50,11 @@ export class LocalEnglishRecognition {
       if (!this.active) { stream.getTracks().forEach(track => track.stop()); return; }
       this.stream = stream;
       const rate = this.audio.sampleRate;
-      this.recognizer = new model.KaldiRecognizer(rate);
+      // A short isolated “yes” is easy to lose in general dictation. Only
+      // narrow the vocabulary while the app is explicitly asking yes/no.
+      // Unknown speech remains a possible result and triggers a retry.
+      const choices = this.confirming ? JSON.stringify(['yes', 'no', 'yes please', 'no thanks', '[unk]']) : undefined;
+      this.recognizer = new model.KaldiRecognizer(rate, choices);
       this.recognizer.on('result', ({ result }) => {
         if (!this.active) return;
         if (result.text) this.onresult?.({ results: [[{ transcript: result.text }]] });

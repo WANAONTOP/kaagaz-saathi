@@ -30,8 +30,8 @@ test('identifiers are masked in supported scripts and ordinary dates remain read
 });
 
 test('voice confirmation requires a clear answer and every spoken menu label is accepted', () => {
-  for (const answer of ['हाँ', 'haan!', 'ஆம்', 'হ্যাঁ', 'yes.']) assert.equal(confirmationAnswer(answer), 'yes');
-  for (const answer of ['no', 'nahi', 'இல்லை', 'না']) assert.equal(confirmationAnswer(answer), 'no');
+  for (const answer of ['हाँ', 'haan!', 'ஆம்', 'হ্যাঁ', 'yes.', 'yes please', 'sahi hai']) assert.equal(confirmationAnswer(answer), 'yes');
+  for (const answer of ['no', 'nahi', 'இல்லை', 'না', 'no thanks', 'galat']) assert.equal(confirmationAnswer(answer), 'no');
   for (const answer of ['yes and no', 'no idea', 'I guess']) assert.equal(confirmationAnswer(answer), null);
   for (const [question, prompt] of Object.entries(prompts)) {
     for (const [choice, labels] of Object.entries(prompt.choices)) {

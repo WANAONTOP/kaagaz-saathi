@@ -208,7 +208,7 @@ function startListening() {
   const Recognizer = recognitionEngine();
   let listener;
   try {
-    listener = new Recognizer();
+    listener = Recognizer === LocalEnglishRecognition ? new LocalEnglishRecognition(Boolean(state.pendingVoice)) : new Recognizer();
     listener.lang = language[state.lang].locale;
     listener.continuous = false;
     listener.interimResults = false;

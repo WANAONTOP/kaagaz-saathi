@@ -240,8 +240,8 @@ export function mentionsUnsupportedService(input) {
 
 export function confirmationAnswer(input) {
   const text = normalized(input);
-  if (['yes', 'haan', 'han', 'ha', 'हाँ', 'हां', 'जी हाँ', 'ஆம்', 'ஆமாம்', 'হ্যাঁ'].includes(text)) return 'yes';
-  if (['no', 'nahi', 'nahin', 'नहीं', 'இல்லை', 'না'].includes(text)) return 'no';
+  if (['yes', 'yes please', 'sahi hai', 'सही है', 'haan', 'han', 'ha', 'हाँ', 'हां', 'जी हाँ', 'ஆம்', 'ஆமாம்', 'হ্যাঁ'].includes(text)) return 'yes';
+  if (['no', 'no thanks', 'galat', 'गलत', 'nahi', 'nahin', 'नहीं', 'இல்லை', 'না'].includes(text)) return 'no';
   return null;
 }
 
