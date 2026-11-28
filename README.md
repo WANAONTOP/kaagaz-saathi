@@ -8,6 +8,8 @@ A voice-led Indian paperwork assistant. The home page searches official director
 
 Choose **Find a public service**, then speak or type a scheme or state name. You can also pick a source and select **Look up** with the question empty to browse its published entries. **Read my notice** accepts pasted text and your own photo. It shows the original lines containing dates, amounts and actions. Check those lines against the notice before acting.
 
+For a National Scholarship Portal correction, say **“My scholarship application says defective.”** Wait for **Listening** before speaking. Open the correction remark on the portal, then tell the assistant **“a field in the scheme form”** or **“my Basic Information”**. The next step links to question 8 of the [official student manual](https://scholarships.gov.in/public/FAQ/NSP_FAQsORApplicationUsermanul_V2.2.pdf#page=4). Choose **Scholarship dates · NSP** for the published dates for your scheme. You can also get correction help from an uploaded or pasted notice that mentions the issue.
+
 | Live source | Data used |
 | --- | --- |
 | [National Scholarship Portal](https://scholarships.gov.in/All-Scholarships) | Scheme names, separately labelled application and verification dates, and guideline links |

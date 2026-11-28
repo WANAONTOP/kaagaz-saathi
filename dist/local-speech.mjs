@@ -31,6 +31,20 @@ export function canListenLocally() {
   return Boolean(window.isSecureContext && navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode && window.WebAssembly);
 }
 
+export function micErrorLabel(code) {
+  switch (code) {
+    case 'not-allowed': return 'micPermission';
+    case 'audio-capture': return 'micDevice';
+    case 'no-speech': return 'micSilent';
+    case 'model': return 'micPack';
+    case 'network':
+    case 'service-not-allowed':
+    case 'language-not-supported':
+    case 'timeout': return 'micService';
+    default: return 'micFailed';
+  }
+}
+
 export class LocalEnglishRecognition {
   constructor(confirming = false) {
     this.confirming = confirming;
@@ -38,9 +52,9 @@ export class LocalEnglishRecognition {
   async start() {
     this.active = true;
     try {
-      this.audio = new AudioContext({ sampleRate: 16000 });
+      this.audio = new AudioContext();
       await this.audio.resume();
-      const model = await loadModel();
+      const model = await loadModel().catch(() => { throw new Error('model'); });
       if (!this.active) return;
       await this.audio.audioWorklet.addModule(new URL('./pcm-worklet.js', import.meta.url));
       if (!this.active) return;
@@ -74,7 +88,8 @@ export class LocalEnglishRecognition {
       this.node.connect(this.audio.destination);
       this.onstart?.();
     } catch (error) {
-      if (this.active) this.onerror?.({ error: error.name === 'NotAllowedError' ? 'not-allowed' : 'audio-capture' });
+      if (this.active) this.onerror?.({ error: error.message === 'model' ? 'model' :
+        ['NotAllowedError', 'SecurityError'].includes(error.name) ? 'not-allowed' : 'audio-capture' });
     }
   }
   stop() {

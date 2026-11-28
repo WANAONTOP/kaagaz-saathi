@@ -1,8 +1,9 @@
-import { canListenLocally, LocalEnglishRecognition } from './local-speech.mjs';
+import { canListenLocally, LocalEnglishRecognition, micErrorLabel } from './local-speech.mjs';
 import { isSupportedPhoto, readPhoto } from './photo.mjs';
 import { redactNumbers } from './privacy.mjs';
 import { label, locales, scripts } from './live-copy.mjs';
-import { sourceLinks, sourceFor, matchRecords, noticeEvidence } from './paperwork.mjs';
+import { sourceLinks, lookupSource, matchRecords, noticeEvidence, correctionFor } from './paperwork.mjs';
+import { guides, handoffs, prompts, sources } from './catalog.mjs';
 
 const el = (id) => document.getElementById(id);
 const select = el('source');
@@ -22,6 +23,7 @@ let controller, listener, micTimer, utterance;
 let result = null;
 let spoken = '';
 let spokenLang = '';
+let recording, clipNames = [], awaitingRemark = false;
 let visible = 6;
 const drafts = { lookup: '', notice: '' };
 const t = (key) => label(key, lang);
@@ -49,6 +51,10 @@ const feedback = (key) => {
 };
 
 function stopAudio() {
+  if (recording) {
+    recording.pause();
+    recording = null;
+  }
   if (utterance) {
     utterance = null;
     window.speechSynthesis?.cancel();
@@ -76,7 +82,7 @@ function interrupt() {
   stopAudio();
 }
 function speakResult() {
-  if (utterance) {
+  if (utterance || recording) {
     stopAudio();
     return;
   }
@@ -85,6 +91,23 @@ function speakResult() {
   const code = spokenLang || lang;
   const voice = engine?.getVoices().find((v) => v.localService && v.lang.toLowerCase().startsWith(code));
   if (!voice || !spoken || !window.SpeechSynthesisUtterance) {
+    if (clipNames.length) {
+      const queue = clipNames.map(name => new URL('./audio/' + lang + '/' + name + '.mp3', import.meta.url).href);
+      const clip = new Audio(queue.shift());
+      recording = clip;
+      const finish = () => { if (recording === clip) stopAudio(); };
+      const failed = () => { if (recording === clip) { finish(); feedback('speechMissing'); } };
+      clip.onended = () => {
+        if (recording !== clip) return;
+        if (!queue.length) return finish();
+        clip.src = queue.shift();
+        clip.play().catch(failed);
+      };
+      clip.onerror = failed;
+      el('listen').textContent = t('stopAudio');
+      clip.play().catch(failed);
+      return;
+    }
     feedback('speechMissing');
     return;
   }
@@ -112,6 +135,7 @@ function render() {
   reply.replaceChildren();
   spoken = '';
   spokenLang = '';
+  clipNames = [];
   el('listen').hidden = true;
   if (!result) {
     reply.append(node('p', t(mode === 'notice' ? 'noticeHint' : 'searchHint'), 'side-intro'));
@@ -125,7 +149,40 @@ function render() {
     reply.append(node('p', t('error')), link(t('open'), sourceLinks[result.source]));
     return;
   }
-  if (result.type === 'notice') {
+  if (result.type === 'correction') {
+    const { id } = result;
+    const guide = guides[id];
+    const item = guide ? guide.steps[0] : handoffs.scholarshipStatus;
+    const title = item.title[lang];
+    const body = (item.instructions || item.detail)[lang];
+    reply.append(node('p', t('nspScope'), 'source-note'), node('h3', title), node('p', body));
+    const source = sources[item.source || 'nsphelp'];
+    const url = item.source === 'nsp' ? 'https://scholarships.gov.in/public/FAQ/NSP_FAQsORApplicationUsermanul_V2.2.pdf#page=4' : source.url;
+    reply.append(link(source.title[lang], url));
+    spoken = title + '. ' + body;
+    clipNames.push(guide ? id + '-0' : 'help-scholarshipStatus');
+    if (id === 'scholarship-remark') {
+      reply.append(node('h4', prompts.scholarship.text[lang]));
+      spoken += ' ' + prompts.scholarship.text[lang];
+      clipNames.push('question-scholarship');
+      const options = node('div', '', 'choices');
+      for (const choice of ['scheme', 'basic', 'other']) {
+        const value = prompts.scholarship.choices[choice][lang];
+        options.append(action(value, () => { message.value = value; void run(); }));
+      }
+      reply.append(options);
+    } else if (guide?.steps[1]) {
+      const next = guide.steps[1];
+      reply.append(node('h4', next.title[lang]), node('p', next.instructions[lang]));
+      spoken += ' ' + next.title[lang] + '. ' + next.instructions[lang];
+      clipNames.push(id + '-1');
+    }
+    reply.append(action(t('scholarships'), () => {
+      select.value = 'scholarships';
+      message.value = '';
+      void run();
+    }));
+  } else if (result.type === 'notice') {
     reply.append(node('h3', t('evidence')));
     const read = [];
     for (const [key, lines] of Object.entries(result.groups)) {
@@ -139,6 +196,16 @@ function render() {
     if (!read.length) {
       reply.append(node('p', t('noEvidence')));
       read.push(t('noEvidence'));
+    }
+    if (result.correction) {
+      reply.append(action(t('correctionHelp'), () => {
+        const match = result.correction;
+        switchMode('lookup');
+        select.value = 'auto';
+        result = { type: 'correction', id: match.id };
+        awaitingRemark = true;
+        render();
+      }));
     }
     spoken = read.join('. ');
   } else {
@@ -219,6 +286,7 @@ function switchMode(next) {
   mode = next;
   message.value = drafts[mode];
   result = null;
+  awaitingRemark = false;
   feedback(null);
   translate();
 }
@@ -234,7 +302,9 @@ async function run(autoSpeak = false) {
       message.focus();
       return;
     }
-    result = { type: 'notice', groups: noticeEvidence(text) };
+    result = { type: 'notice', groups: noticeEvidence(text), correction: correctionFor(text, 'auto') };
+    render();
+  } else if (showCorrection(text)) {
     render();
   } else {
     if (!text && select.value === 'auto') {
@@ -242,7 +312,8 @@ async function run(autoSpeak = false) {
       message.focus();
       return;
     }
-    const source = select.value === 'auto' ? sourceFor(text) : select.value;
+    const source = lookupSource(text, select.value, awaitingRemark);
+    awaitingRemark = false;
     result = { type: 'loading' };
     render();
     controller = new AbortController();
@@ -271,6 +342,13 @@ async function run(autoSpeak = false) {
   }
   if (autoSpeak && spoken) speakResult();
   if (window.matchMedia('(max-width: 720px)').matches) reply.scrollIntoView({ block: 'start' });
+}
+function showCorrection(text) {
+  const match = correctionFor(text, select.value, awaitingRemark);
+  if (!match) return false;
+  result = { type: 'correction', id: match.id };
+  awaitingRemark = true;
+  return true;
 }
 function microphone() {
   if (listener) {
@@ -301,18 +379,23 @@ function microphone() {
     active.lang = locales[lang];
     active.continuous = false;
     active.interimResults = false;
-    const fail = () => {
+    const fail = (code) => {
       if (listener === active) {
         stopMic();
-        feedback('micFailed');
+        if (!local && lang === 'en' && canListenLocally() && micErrorLabel(code) === 'micService') {
+          el('local-voice').checked = true;
+          microphone();
+          return;
+        }
+        feedback(micErrorLabel(code));
       }
     };
-    active.onerror = fail;
-    active.onend = fail;
+    active.onerror = (event) => fail(event.error);
+    active.onend = () => fail('no-speech');
     active.onstart = () => {
       if (listener !== active) return;
       clearTimeout(micTimer);
-      micTimer = setTimeout(fail, 30000);
+      micTimer = setTimeout(() => fail('no-speech'), 30000);
       el('mic-state').textContent = t('listening');
     };
     active.onresult = (event) => {
@@ -321,15 +404,15 @@ function microphone() {
         .join(' ')
         .trim();
       if (!heard) {
-        fail();
+        fail('no-speech');
         return;
       }
       stopMic();
       message.value = redactNumbers(heard).slice(0, message.maxLength);
       void run(true);
     };
-    micTimer = setTimeout(fail, local ? 90000 : 16000);
-    el('mic-state').textContent = t('preparing');
+    micTimer = setTimeout(() => fail(local ? 'model' : 'timeout'), local ? 90000 : 16000);
+    el('mic-state').textContent = t(local ? 'preparingLocal' : 'preparing');
     el('mic-label').textContent = t('stop');
     el('mic').setAttribute('aria-pressed', 'true');
     active.start();
@@ -349,6 +432,7 @@ el('listen').onclick = speakResult;
 el('local-voice').onchange = stopMic;
 el('clear').onclick = () => {
   interrupt();
+  awaitingRemark = false;
   drafts.lookup = '';
   drafts.notice = '';
   message.value = '';
@@ -387,6 +471,7 @@ message.oninput = () => {
 };
 select.onchange = () => {
   interrupt();
+  awaitingRemark = false;
   result = null;
   feedback(null);
   render();

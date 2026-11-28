@@ -4,7 +4,8 @@ import { confirmationAnswer, differentScholarshipStatus, guideFor, mentionsUnsup
 import { redactNumbers } from './privacy.mjs';
 import { confirmationSummaries, spokenChoice } from './voice.mjs';
 import { isSupportedPhoto, readPhoto } from './photo.mjs';
-import { canListenLocally, LocalEnglishRecognition } from './local-speech.mjs';
+import { canListenLocally, LocalEnglishRecognition, micErrorLabel } from './local-speech.mjs';
+import { label } from './live-copy.mjs';
 import { readCases, removeCase, saveCase, storageKey } from './saved.mjs';
 
 const get = (id) => document.getElementById(id);
@@ -239,20 +240,28 @@ function startListening() {
     };
     listener.onerror = (event) => {
       if (state.recognition !== listener) return;
+      const key = micErrorLabel(event.error);
+      if (key === 'micService' && state.lang === 'en' && Recognizer !== LocalEnglishRecognition && canListenLocally()) {
+        stopRecognition();
+        get('local-voice').checked = true;
+        startListening();
+        return;
+      }
       endConversationVoice();
-      const key = ['not-allowed', 'service-not-allowed', 'audio-capture'].includes(event.error) ? 'micDenied' : 'micFailed';
-      showFeedback(key, true);
+      showFeedback('micFailed', true);
+      ui.feedback.textContent = label(key, state.lang);
     };
     listener.onend = () => {
       if (state.recognition !== listener) return;
       endConversationVoice();
       showFeedback('micFailed', true);
+      ui.feedback.textContent = label('micSilent', state.lang);
     };
     state.recognition = listener;
     showFeedback(null);
     syncInput();
     const local = Recognizer === LocalEnglishRecognition;
-    if (local) get('mic-help').textContent = 'Preparing on-device recognition. Speak when this says Listening…';
+    if (local) get('mic-help').textContent = label('preparingLocal', state.lang);
     micTimeout(listener, local ? 90_000 : 12_000);
     listener.start();
   } catch {

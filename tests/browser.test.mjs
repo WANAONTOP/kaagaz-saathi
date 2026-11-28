@@ -305,6 +305,7 @@ test('a stalled microphone times out and the text fallback stays usable', async 
       };
     });
     await page.goto(address);
+    await page.locator('#local-voice').uncheck();
     await page.locator('#mic').click();
     assert.equal(await page.locator('#submit').isDisabled(), true);
     await page.clock.fastForward(12_500);
@@ -344,6 +345,7 @@ test('opt-in conversation confirms, retries and advances without taps or overlap
       window.voiceTest.mic.onresult({ results: [[{ transcript }]] });
     }, text);
     await page.locator('#voice-mode').check();
+    await page.locator('#local-voice').uncheck();
     await page.locator('#mic').click();
     await finishAudio();
     await say('Bihar pension papers. OTP is 123456.');

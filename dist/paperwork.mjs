@@ -1,4 +1,6 @@
 import { redactNumbers } from './privacy.mjs';
+import { differentScholarshipStatus, guideFor, mentionsUnsupportedService, readCommand } from './guidance.mjs';
+import { spokenChoice } from './voice.mjs';
 
 export const sourceLinks = {
   scholarships: 'https://scholarships.gov.in/All-Scholarships',
@@ -16,6 +18,33 @@ const topics = {
 };
 export function sourceFor(text) {
   return Object.keys(topics).find((key) => topics[key].test(text)) ?? 'states';
+}
+
+export function lookupSource(text, selected, followingUp) {
+  if (selected !== 'auto') return selected;
+  const source = sourceFor(text);
+  if (followingUp && source === 'states' && !mentionsUnsupportedService(text) && readCommand(text) === 'deadline') return 'scholarships';
+  return source;
+}
+
+// Only a correction or a recognisable answer to the last question belongs in
+// this conversation. A new scheme name must still search the live directory.
+export function correctionFor(text, selectedSource, followingUp = false) {
+  if (!['auto', 'scholarships'].includes(selectedSource) || mentionsUnsupportedService(text)) return null;
+  const source = sourceFor(text);
+  if (!['scholarships', 'states'].includes(source)) return null;
+  const isScholarship = source === 'scholarships' || selectedSource === 'scholarships';
+  const correction = /\b(?:defect(?:ive)?|correction|corrected)\b|डिफेक्टिव|सुधार|त्रुटि|திருத்த|ডিফেক্টিভ|সংশোধন/iu.test(text);
+  const previous = { question: 'scholarship' };
+  const answer = spokenChoice('scholarship', text);
+  const route = guideFor(text, { previous, answer });
+  const explicitStatus = isScholarship && (correction || differentScholarshipStatus(text));
+  const replyToRemark = followingUp && (answer || route.id?.startsWith('scholarship-') || differentScholarshipStatus(text));
+  if (explicitStatus || replyToRemark) {
+    if (route.kind === 'support') return { id: 'scholarshipStatus' };
+    return { id: route.kind === 'plan' ? route.id : 'scholarship-remark' };
+  }
+  return null;
 }
 
 const regionalNames = {

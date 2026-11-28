@@ -9,7 +9,7 @@ const { chromium } = await import(pw);
 const origin = process.env.KAAGAZ_PREVIEW_URL ?? 'http://127.0.0.1:4177/';
 const recording = fileURLToPath(new URL('./fixtures/student.wav', import.meta.url));
 
-test('a real English audio waveform starts a scholarship lookup without a network speech service', {timeout:110000}, async () => {
+test('a spoken defective application reaches the official correction steps without a network speech service', {timeout:110000}, async () => {
   const browser = await chromium.launch({args: [
     '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream',
     '--use-file-for-fake-audio-capture=' + recording
@@ -22,13 +22,15 @@ test('a real English audio waveform starts a scholarship lookup without a networ
       return route.abort();
     });
     await page.goto(origin);
-    await page.check('#local-voice');
-    const lookup = page.waitForRequest(r => new URL(r.url()).pathname === '/api/directory' &&
-      new URL(r.url()).search === '?source=scholarships', {timeout:90000});
+    assert.ok(await page.isChecked('#local-voice'), 'first visit defaults to device speech');
     await page.click('#mic');
     await page.waitForFunction(() => /scholarship/i.test(document.querySelector('#message').value), null, {timeout:90000});
     console.log('Local recognizer heard:', await page.inputValue('#message'));
-    assert.equal((await lookup).method(), 'GET');
+    await page.getByRole('heading', {name:'Read the correction remark'}).waitFor();
+    const manual = page.locator('#reply a').first();
+    assert.match(await manual.getAttribute('href'), /^https:\/\/scholarships\.gov\.in\/public\/FAQ\/.+#page=4$/);
+    await page.getByRole('button', { name: 'A field in the scheme form' }).click();
+    assert.match(await page.locator('#reply').innerText(), /Fill\/Edit Application Form/);
   } finally {
     await browser.close();
   }

@@ -1,7 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseDirectory } from '../server/directory.mjs';
-import { sourceFor, matchRecords, noticeEvidence } from '../dist/paperwork.mjs';
+import { sourceFor, matchRecords, noticeEvidence, correctionFor, lookupSource } from '../dist/paperwork.mjs';
+
+test('a correction conversation keeps status, scheme search and unrelated services distinct', () => {
+  assert.equal(correctionFor('my scholarship applications as defective', 'auto').id, 'scholarship-remark');
+  assert.equal(correctionFor('मेरी छात्रवृत्ति में सुधार चाहिए', 'auto').id, 'scholarship-remark');
+  assert.equal(correctionFor('basic information', 'auto', true).id, 'scholarship-basic');
+  assert.equal(correctionFor('actually rejected', 'auto', true).id, 'scholarshipStatus');
+  assert.equal(correctionFor('DEFECTIVE', 'scholarships').id, 'scholarship-remark');
+  assert.equal(correctionFor('National Merit Scholarship', 'auto', true), null);
+  assert.equal(correctionFor('my passport is defective', 'auto', true), null);
+  assert.equal(correctionFor('', 'scholarships', true), null);
+  assert.equal(lookupSource('when is my deadline', 'auto', true), 'scholarships');
+  assert.equal(lookupSource('birth certificate deadline', 'auto', true), 'states');
+});
 
 test('scholarship records retain the issuer’s distinct date labels', () => {
   const html =
