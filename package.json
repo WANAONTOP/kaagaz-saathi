@@ -1,5 +1,11 @@
 {
   "name": "kaagaz-saathi",
+  "description": "A voice-first guide to Indian public-service paperwork for Build for Bharat Round 2.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WANAONTOP/kaagaz-saathi.git"
+  },
   "private": true,
   "type": "module",
   "scripts": {
