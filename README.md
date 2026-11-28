@@ -24,6 +24,17 @@ The on-device English option downloads about 42 MiB of model and engine assets o
 
 **Theme:** Public infrastructure and civic services. The Round 2 demonstration focuses on scholarship paperwork.
 
+## Screenshots
+
+![Desktop home screen with the microphone and three public-service scenarios](docs/screenshots/desktop.png)
+
+<details>
+<summary>Mobile walkthrough in Tamil · ration after moving</summary>
+
+![Tamil mobile screen showing the first ration portability step and its official source](docs/screenshots/mobile-tamil-result.png)
+
+</details>
+
 ## Run without Docker
 
 Open a terminal in the project folder. The server defaults to port 4177. On macOS or Linux, this command starts it on port 3000.
