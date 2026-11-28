@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kaagaz Saathi helps you understand public-service paperwork and find the next step in your language.">
+  <meta name="theme-color" content="#f2f6f4">
+  <title>Kaagaz Saathi</title>
+  <link rel="icon" href="./mark.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-copy="skip">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="./" aria-label="Kaagaz Saathi home">
+        <span class="brand-icon" aria-hidden="true"><i></i></span>
+        <span>Kaagaz Saathi</span>
+      </a>
+      <div class="header-actions">
+        <div class="language-control">
+          <span class="icon icon-language" aria-hidden="true"></span>
+          <label for="language" class="sr-only" data-copy="language">Language</label>
+          <select id="language">
+            <option value="en" lang="en">English</option>
+            <option value="hi" lang="hi">हिन्दी</option>
+            <option value="ta" lang="ta">தமிழ்</option>
+            <option value="bn" lang="bn">বাংলা</option>
+          </select>
+        </div>
+        <button type="button" class="button button-header" id="saved-open">
+          <span class="icon icon-bookmark" aria-hidden="true"></span>
+          <span data-copy="saved">Saved steps</span>
+          <span id="saved-count" class="saved-count" hidden></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell main" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title" data-copy="hero">Paperwork, in your own words.</h1>
+        <p data-copy="heroBlurb">Tell us where you’re stuck with a public service. Get a clear next step, with an official source.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-grid"></div>
+        <div class="art-paper art-paper-back"></div>
+        <div class="art-paper art-paper-front">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="art-audio">
+          <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="art-check"><span></span></div>
+      </div>
+    </section>
+
+    <div class="work-grid">
+      <section class="panel composer-panel" aria-labelledby="composer-title">
+        <div class="composer-header">
+          <h2 id="composer-title" data-copy="tellUs">Tell us what happened</h2>
+          <button id="new-case" class="button button-text button-small" type="button" data-copy="newCase" hidden>Start over</button>
+        </div>
+
+        <form id="ask-form">
+          <button id="mic" class="voice-zone" type="button" aria-pressed="false">
+            <span class="mic-button">
+              <span class="icon icon-mic" aria-hidden="true"></span>
+            </span>
+            <span class="voice-text">
+              <strong id="mic-label" data-copy="tapSpeak">Tap to speak</strong>
+              <span id="mic-help" data-copy="micHint">Speak naturally. You can review what we heard.</span>
+            </span>
+          </button>
+
+          <label class="voice-mode"><input id="voice-mode" type="checkbox"> <span data-copy="voiceMode">Continue by voice after each reply</span></label>
+          <label id="local-voice-option" class="voice-mode"><input id="local-voice" type="checkbox"> <span>Use on-device Indian English speech recognition</span></label>
+          <p class="source-note input-privacy" data-copy="safeInput">Leave out Aadhaar, bank details and OTPs. Check the official source before acting.</p>
+          <label id="message-label" for="message" data-copy="typeLabel">Or type your question</label>
+          <textarea id="message" name="message" maxlength="800" rows="2" data-placeholder="placeholder" placeholder="My scholarship application says “defective.”"></textarea>
+          <div class="input-actions">
+            <input id="image-upload" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Add a photo" tabindex="-1">
+            <button class="button button-secondary upload-button" id="upload" type="button">
+              <span class="icon icon-image" aria-hidden="true"></span>
+              <span data-copy="photo">Add a photo</span>
+            </button>
+            <button class="button button-primary submit-button" type="submit" id="submit" data-copy="answer">Get next step</button>
+          </div>
+          <p id="input-feedback" class="input-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <section id="reply" class="reply" tabindex="-1" aria-label="Guidance" hidden></section>
+      </section>
+
+      <aside class="side-column" aria-labelledby="examples-title">
+        <div class="panel examples-panel">
+          <h2 id="examples-title" data-copy="examples">Try an example</h2>
+          <p class="side-intro" data-copy="examplesIntro">Explore a public-service scenario.</p>
+          <div id="examples" class="examples-list"></div>
+          <div class="sample-action">
+            <button type="button" id="sample-open" class="button button-text" data-copy="sample">Open a practice notice</button>
+          </div>
+        </div>
+
+        <details class="privacy-panel">
+          <summary>
+            <span class="icon icon-lock" aria-hidden="true"></span>
+            <span data-copy="privacyTitle">Your information</span>
+            <span class="disclosure-icon" aria-hidden="true"></span>
+          </summary>
+          <p data-copy="privacyBody">Avoid sharing Aadhaar numbers, account numbers, passwords, or OTPs. Photos are read on this device. Your browser handles speech recognition and may use its own service. If you save a step, only a checklist and its progress stay in this browser.</p>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>Kaagaz Saathi</span>
+      <p data-copy="footer">Independent prototype for Build for Bharat. Official services handle applications and decisions.</p>
+    </div>
+  </footer>
+
+  <dialog id="saved-dialog" aria-labelledby="saved-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <h2 id="saved-title" data-copy="saved">Saved steps</h2>
+          <p data-copy="savedIntro">Continue a checklist saved in this browser.</p>
+        </div>
+        <form method="dialog"><button class="button icon-button" data-aria="close" aria-label="Close"><span class="cross" aria-hidden="true"></span></button></form>
+      </div>
+      <div id="saved-list" class="saved-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="sample-dialog" aria-labelledby="sample-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <h2 id="sample-title" data-copy="sampleTitle">Practice notice</h2>
+          <p data-copy="sampleIntro">Fictional scholarship example for testing.</p>
+        </div>
+        <form method="dialog"><button class="button icon-button" data-aria="close" aria-label="Close"><span class="cross" aria-hidden="true"></span></button></form>
+      </div>
+      <img id="sample-image" width="940" height="445" alt="Fictional scholarship notice marked defective. The remark asks for a correction to the course year in the scheme section.">
+      <div class="dialog-actions">
+        <button type="button" id="sample-download" class="button button-secondary" data-copy="sampleDownload">Download image</button>
+        <button type="button" id="sample-use" class="button button-primary" data-copy="sampleUse">Read this notice</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <h2 id="share-title" data-copy="share">Share checklist</h2>
+          <p data-copy="shareIntro">Preview the checklist before sending.</p>
+        </div>
+        <form method="dialog"><button class="button icon-button" data-aria="close" aria-label="Close"><span class="cross" aria-hidden="true"></span></button></form>
+      </div>
+      <textarea readonly id="share-text" rows="7" aria-labelledby="share-title"></textarea>
+      <div class="dialog-actions">
+        <button id="share-copy" class="button button-secondary" type="button" data-copy="copy">Copy text</button>
+        <a id="share-whatsapp" class="button button-secondary" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <button id="share-device" class="button button-primary" type="button" data-copy="shareDevice" hidden>Share…</button>
+      </div>
+      <p id="share-feedback" class="input-feedback" role="status"></p>
+    </div>
+  </dialog>
+</body>
+</html>

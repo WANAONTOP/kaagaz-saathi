@@ -1,5 +1,9 @@
 *
 !Dockerfile
 !serve.mjs
+!package.json
+!package-lock.json
+!server/
+!server/**
 !dist/
 !dist/**

@@ -1,8 +1,23 @@
 # Kaagaz Saathi
 
-A voice-led public-service paperwork prototype for Build for Bharat. The app covers scholarship correction, Bihar old-age pension paperwork, and interstate ration portability. The interface and guidance are authored in English, Hindi, Tamil, and Bengali.
+A voice-led Indian paperwork assistant. The home page searches official directories on demand and reads dates, amounts and requested actions from the notice you supply. The interface supports English, Hindi, Tamil and Bengali.
 
-**Live demo** · `<VERCEL_URL_HERE>`
+**Live website** · [Kaagaz Saathi](https://kaagaz-saathi-bharat.vercel.app/)
+
+## Using the live website
+
+Choose **Find a public service**, then speak or type a scheme or state name. You can also pick a source and select **Look up** with the question empty to browse its published entries. **Read my notice** accepts pasted text and your own photo. It shows the original lines containing dates, amounts and actions. Check those lines against the notice before acting.
+
+| Live source | Data used |
+| --- | --- |
+| [National Scholarship Portal](https://scholarships.gov.in/All-Scholarships) | Scheme names, separately labelled application and verification dates, and guideline links |
+| [National Food Security Portal](https://nfsa.gov.in/portal/ration_card_state_portals_aa) | State and union territory ration-card report directories |
+| [National Portal benefits](https://www.india.gov.in/category/benefits-social-development) and [identity services](https://www.india.gov.in/category/citizenship-visa-passports) | Service entries currently featured in those categories |
+| [Integrated Government Online Directory](https://igod.gov.in/sg/states) | State and union territory directories for finding the responsible department |
+
+The server retrieves public pages and reuses each successful retrieval for up to five minutes. The results display the retrieval time in IST. If the publisher is unavailable or changes its page format, the app offers its official link. Only the selected source name goes to the lookup endpoint. Search terms, document photos and extracted text stay in the tab. Regional browser dictation may use the browser vendor’s speech service.
+
+Public feeds do not expose personal application status, approval decisions or submission rights. Those tasks belong in the issuer’s authenticated portal. Original source records remain in their published language. On-device voice input supports Indian English, and spoken readback of live text requires a suitable installed voice.
 
 ## Start with Docker
 
@@ -10,9 +25,11 @@ A voice-led public-service paperwork prototype for Build for Bharat. The app cov
 docker compose up --build
 ```
 
-Open **http://localhost:3000/**. The microphone button, language picker and practice notice are on the first screen. Docker downloads the Node base image on the first build. The speech model, spoken guidance and OCR files ship with the checkout. No key or .env file is required. To use a different host port, set KAAGAZ_PUBLIC_PORT as shown in .env.example. Run `docker compose down` to stop.
+Open **http://localhost:3000/**. Choose a public-service lookup or read your own notice. The first build downloads the Node base image and npm dependencies. The local speech model and OCR files ship with the checkout. No API key or `.env` file is required. To change the host port, set `KAAGAZ_PUBLIC_PORT` as shown in `.env.example`. Run `docker compose down` to stop.
 
 ## Try the Round 2 voice journey
+
+Open [the archived Round 2 walkthrough](https://kaagaz-saathi-bharat.vercel.app/round2.html) for the original sample scenarios or previously saved checklists.
 
 Keep **English** selected and turn on **Use on-device Indian English speech recognition**. For hands-free use, select **Continue by voice after each reply**, then tap the microphone. Allow microphone access and wait for **Listening…**.
 
@@ -26,7 +43,7 @@ The on-device English option downloads about 42 MiB of model and engine assets o
 
 ## Screenshots
 
-![Desktop home screen with the microphone and three public-service scenarios](docs/screenshots/desktop.png)
+![Live ration-card directory lookup for Bihar](docs/screenshots/live-directory.png)
 
 <details>
 <summary>Mobile walkthrough in Tamil · ration after moving</summary>
@@ -37,7 +54,7 @@ The on-device English option downloads about 42 MiB of model and engine assets o
 
 ## Run without Docker
 
-Open a terminal in the project folder. The server defaults to port 4177. On macOS or Linux, this command starts it on port 3000.
+Open a terminal in the project folder and run `npm ci` to install the HTML parser for the live lookup endpoint. The server defaults to port 4177. On macOS or Linux, this command starts it on port 3000.
 
 ```sh
 KAAGAZ_PORT=3000 node serve.mjs
@@ -50,9 +67,8 @@ $env:KAAGAZ_PORT = '3000'
 node serve.mjs
 ```
 
-Open <http://localhost:3000/>. The browser app and its assets ship together. Runtime use requires no npm install or API key. The app also works when the contents of `dist/` are served from a static HTTPS host.
+Open <http://localhost:3000/>. The local server and Vercel both serve `GET /api/directory?source=scholarships`. No API key is required. A static-file-only deployment cannot serve live lookups.
 
-Typed questions, practice scenarios, and local OCR provide other ways to start. Spoken guidance uses a matching on-device browser voice or the bundled audio clips. For an immediate walkthrough, choose **Scholarship correction** or **Open a practice notice**.
 
 ## Known limitations
 
@@ -65,6 +81,9 @@ The browser loads the authored JavaScript modules directly from `dist/`, so the 
 
 | Path | Purpose |
 | --- | --- |
+| `dist/live.mjs`, `dist/paperwork.mjs`, `dist/live-copy.mjs` | Live search, document evidence, voice, and localized controls |
+| `server/directory.mjs`, `api/directory.mjs` | Shared official-source reader and its Vercel entry point |
+| `server/igod-intermediates.crt` | Public ISRG certificate intermediates for IGOD’s incomplete TLS chain. Hostname and root verification are enabled. |
 | `dist/app.mjs` | Conversation, voice controls, and interface state |
 | `dist/voice.mjs` and `dist/privacy.mjs` | Spoken choices, action readback, and numeric masking |
 | `dist/guidance.mjs` | Topic matching, follow-up routing, and progress commands |

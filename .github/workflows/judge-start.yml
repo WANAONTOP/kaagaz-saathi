@@ -11,6 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm ci --ignore-scripts
       - run: npm test
       - run: docker compose up --build --wait --wait-timeout 90
       - name: Open the app and its packaged assets on the published port
@@ -24,8 +25,8 @@ jobs:
         env:
           KAAGAZ_PREVIEW_URL: http://localhost:3000/
         run: |
-          npm ci
           npx playwright-core install --with-deps chromium --only-shell
           node --test tests/offline-voice.test.mjs
+          node --test tests/live-browser.test.mjs
       - if: always()
         run: docker compose down

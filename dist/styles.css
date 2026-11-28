@@ -535,3 +535,14 @@ dialog::backdrop { background: #18362c70; }
 .voice-mode { display: flex; align-items: center; gap: .45rem; margin-block: .7rem .3rem; cursor: pointer; font-size: .95rem; }
 .voice-mode input { width: 1.15rem; height: 1.15rem; accent-color: #135c49; }
 .input-privacy { margin: 0 0 1rem; line-height: 1.5; }
+.live-modes { margin: 0 0 1.15rem; }
+.live-modes [aria-pressed="true"] { background: var(--brand, #155e4d); color: white; }
+.live-select { width: 100%; padding: .72rem; background: white; color: inherit; border: 1px solid #98b0a4; border-radius: .6rem; }
+#source-control { margin: 1rem 0 .5rem; }
+#source-control label { display: block; margin-bottom: .3rem; font-weight: 600; }
+.live-results { min-width: 0; }
+.live-results .next-card { margin: .75rem 0; overflow-wrap: anywhere; }
+.live-results #reply { max-height: 42rem; overflow-y: auto; }
+.live-results #reply a { text-decoration: underline; }
+.live-results #listen { margin-top: .65rem; }
+.live-results .source-note { padding: 0 .3rem; }

@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const playwright = process.env.KAAGAZ_PLAYWRIGHT_PATH ?
   pathToFileURL(resolve(process.env.KAAGAZ_PLAYWRIGHT_PATH)).href : 'playwright-core';
 const { chromium } = await import(playwright);
-const address = process.env.KAAGAZ_PREVIEW_URL ?? 'http://127.0.0.1:4177/';
+const address = new URL('round2.html', process.env.KAAGAZ_PREVIEW_URL ?? 'http://127.0.0.1:4177/').href;
 const screenshotDir = process.env.KAAGAZ_TEST_OUTPUT ?
   pathToFileURL(resolve(process.env.KAAGAZ_TEST_OUTPUT) + sep) : new URL('../.qa/', import.meta.url);
 const practiceFile = fileURLToPath(new URL('../dist/practice-notice.png', import.meta.url));

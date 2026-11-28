@@ -9,7 +9,7 @@ const { chromium } = await import(pw);
 const origin = process.env.KAAGAZ_PREVIEW_URL ?? 'http://127.0.0.1:4177/';
 const recording = fileURLToPath(new URL('./fixtures/student.wav', import.meta.url));
 
-test('a real English audio waveform reaches the scholarship guide without a network speech service', {timeout:110000}, async () => {
+test('a real English audio waveform starts a scholarship lookup without a network speech service', {timeout:110000}, async () => {
   const browser = await chromium.launch({args: [
     '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream',
     '--use-file-for-fake-audio-capture=' + recording
@@ -23,12 +23,12 @@ test('a real English audio waveform reaches the scholarship guide without a netw
     });
     await page.goto(origin);
     await page.check('#local-voice');
+    const lookup = page.waitForRequest(r => new URL(r.url()).pathname === '/api/directory' &&
+      new URL(r.url()).search === '?source=scholarships', {timeout:90000});
     await page.click('#mic');
     await page.waitForFunction(() => /scholarship/i.test(document.querySelector('#message').value), null, {timeout:90000});
     console.log('Local recognizer heard:', await page.inputValue('#message'));
-    await page.click('#submit');
-    await page.locator('#reply .choices').waitFor();
-    assert.match(await page.locator('#reply').innerText(), /correction remark/i);
+    assert.equal((await lookup).method(), 'GET');
   } finally {
     await browser.close();
   }
