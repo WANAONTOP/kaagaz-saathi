@@ -2,6 +2,8 @@
 
 A voice-led public-service paperwork prototype for Build for Bharat. The app covers scholarship correction, Bihar old-age pension paperwork, and interstate ration portability. The interface and guidance are authored in English, Hindi, Tamil, and Bengali.
 
+**Live demo** · `<VERCEL_URL_HERE>`
+
 ## Start with Docker
 
 ```sh
@@ -12,27 +14,43 @@ Open **http://localhost:3000/**. The microphone button, language picker and prac
 
 ## Try the Round 2 voice journey
 
-Keep **English** selected. Turn on **Use on-device Indian English speech recognition** and **Continue by voice after each reply**, then tap **Tap to speak**. Allow microphone access and wait for **Listening…**. Try “My scholarship application says defective.” Say “yes” to confirm. When asked what the remark says, say “a field in the scheme form,” then “yes.” The app reads the first correction step and links to the National Scholarship Portal. Say “repeat” or “done” at the end of the spoken prompt. Say “no” at confirmation to correct a misunderstanding. Use fictional details.
+Keep **English** selected and turn on **Use on-device Indian English speech recognition**. For hands-free use, select **Continue by voice after each reply**, then tap the microphone. Allow microphone access and wait for **Listening…**.
 
-The on-device English option downloads about 42 MiB of model and engine assets from this app on first use. Regional-language dictation uses the browser's speech service. If the mic is unavailable, type a question or choose **Open a practice notice**. Raw speech and photos are excluded from saved checklists. This prototype provides guidance. Official portals handle applications.
+Try “My scholarship application says defective.” Listen to the proposed action and say **yes** to confirm or **no** to correct a misunderstanding. When asked what the remark says, say “a field in the scheme form,” then “yes.” The app reads the first correction step and links to the National Scholarship Portal. While following a checklist, say **repeat** or **done**. The microphone pauses for playback. Tap the main voice button or switch tabs to end the session.
+
+Use fictional details. The app masks common numeric identifiers in returned speech and photo text. Your browser’s speech service may already have processed the raw audio. Saving a step keeps the checklist and its progress in this browser. The practice notice is fictional.
+
+The on-device English option downloads about 42 MiB of model and engine assets on first use. If the mic is unavailable, type a question or choose **Open a practice notice**.
 
 **Theme:** Public infrastructure and civic services. The Round 2 demonstration focuses on scholarship paperwork.
 
 ## Run without Docker
 
-Extract the project and open a terminal in its folder. Run the local server with Node.js.
+Open a terminal in the project folder. The server defaults to port 4177. On macOS or Linux, this command starts it on port 3000.
 
 ```sh
+KAAGAZ_PORT=3000 node serve.mjs
+```
+
+On Windows, use PowerShell.
+
+```powershell
+$env:KAAGAZ_PORT = '3000'
 node serve.mjs
 ```
 
-Open [Kaagaz Saathi on localhost](http://127.0.0.1:4177/). The browser app and its assets are already built. Runtime use requires no npm install or API key. The app also works when the contents of `dist/` are served from a static HTTPS host.
+Open <http://localhost:3000/>. The browser app and its assets ship together. Runtime use requires no npm install or API key. The app also works when the contents of `dist/` are served from a static HTTPS host.
 
-Microphone transcription uses the browser's speech recognition API and depends on browser support, permission, and the configured recognition service. Typed questions, practice scenarios, and local OCR provide other ways to start. Spoken guidance uses a matching on-device browser voice or the bundled audio clips. For an immediate walkthrough, choose **Scholarship correction** or **Open a practice notice**.
+Typed questions, practice scenarios, and local OCR provide other ways to start. Spoken guidance uses a matching on-device browser voice or the bundled audio clips. For an immediate walkthrough, choose **Scholarship correction** or **Open a practice notice**.
+
+## Known limitations
+
+- On-device recognition supports Indian English only. Hindi, Tamil, and Bengali dictation use the browser’s speech service. Recognition results depend on browser support, microphone permission, and service availability.
+- Kaagaz Saathi provides guidance only. Official portals handle applications and decisions.
 
 ## Source layout
 
-For hands-free use, select **Continue by voice after each reply**, then tap the microphone. Listen to the proposed action and say **yes** or **no**. While following a checklist, say **repeat** or **done**. The microphone pauses for playback. The main voice button ends the session, and switching away from the tab also stops it. Common numeric identifiers are masked in returned speech and photo text. Your browser's speech service may already have processed the raw audio.
+The browser loads the authored JavaScript modules directly from `dist/`, so the project has no separate `src/` directory or compilation step.
 
 | Path | Purpose |
 | --- | --- |
@@ -46,15 +64,13 @@ For hands-free use, select **Continue by voice after each reply**, then tap the 
 | `dist/audio/` | Speech clips for browsers without a matching native voice |
 | `tests/` | Route, storage, browser, and accessibility checks |
 
-Keep personal identity numbers and credentials out of the app. It stores checked steps only after the user chooses to save. The scholarship practice image is fictional. Application actions happen through official government services.
-
 ## Run the checks
 
 ```sh
 npm test
 ```
 
-For browser and accessibility tests, keep the app running in one terminal. In another terminal, install the development tools and run the browser suite.
+For browser and accessibility tests, keep the app running in one terminal. The tests assume port 4177. If you started the app on port 3000, set `KAAGAZ_PREVIEW_URL` to `http://localhost:3000/` in the test terminal. Then install the development tools and run the browser suite.
 
 ```sh
 npm install
