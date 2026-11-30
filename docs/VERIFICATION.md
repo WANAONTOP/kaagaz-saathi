@@ -5,8 +5,17 @@ reproduce; the results are trimmed to the lines that matter.
 
 ## 1. `docker compose up` from a fresh clone, no keys
 
-**This sandbox has no Docker daemon**, so the container itself could not be
-started here. Two things were checked instead, and one is left to CI:
+**The container could not be started in this sandbox.** Docker is absent, and a
+static daemon (27.3.1) installed here does start, but container creation fails
+because `/sys/fs/cgroup` is mounted read-only — this environment is not a
+privileged VM:
+
+```
+runc create failed: unable to apply cgroup configuration:
+mkdir /sys/fs/cgroup/docker: read-only file system
+```
+
+So two other checks were run here and the real `up` is left to CI:
 
 ```sh
 git clone https://github.com/WANAONTOP/kaagaz-saathi.git /tmp/fresh
