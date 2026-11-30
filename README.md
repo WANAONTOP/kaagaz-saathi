@@ -1,122 +1,205 @@
 # Kaagaz Saathi
 
-A voice-led Indian paperwork assistant. The home page searches official directories on demand and reads dates, amounts and requested actions from the notice you supply. The interface supports English, Hindi, Tamil and Bengali.
+**Paperwork, in your own words.** A mobile-first, voice-first web app that helps
+people in India understand public-service paperwork and take the next step.
 
-**Live website** · [Kaagaz Saathi](https://kaagaz-saathi-bharat.vercel.app/)
+Built for the **Build for Bharat** hackathon (Round 2). One flow works end to
+end: a student whose scholarship application says **Defective**. Ration
+portability and Bihar pension are the same conversation with different
+questions.
 
-## Using the live website
+- **Voice in, voice out**, in English, Hindi, Tamil and Bengali.
+- **No API keys, no accounts.** Voice uses the browser's Web Speech API; notice
+  photos are read on the device with tesseract.js.
+- **Starts with one command:** `docker compose up`.
 
-Choose **Find a public service**, then speak or type a scheme or state name. You can also pick a source and select **Look up** with the question empty to browse its published entries. **Read my notice** accepts pasted text and your own photo. It shows the original lines containing dates, amounts and actions. Check those lines against the notice before acting.
+![Home screen](docs/screenshots/home-mobile.png)
 
-For a National Scholarship Portal correction, say **“My scholarship application says defective.”** Wait for **Listening** before speaking. Open the correction remark on the portal, then tell the assistant **“a field in the scheme form”** or **“my Basic Information”**. The next step links to question 8 of the [official student manual](https://scholarships.gov.in/public/FAQ/NSP_FAQsORApplicationUsermanul_V2.2.pdf#page=4). Choose **Scholarship dates · NSP** for the published dates for your scheme. You can also get correction help from an uploaded or pasted notice that mentions the issue.
+## The one flow (and why it is shaped this way)
 
-| Live source | Data used |
-| --- | --- |
-| [National Scholarship Portal](https://scholarships.gov.in/All-Scholarships) | Scheme names, separately labelled application and verification dates, and guideline links |
-| [National Food Security Portal](https://nfsa.gov.in/portal/ration_card_state_portals_aa) | State and union territory ration-card report directories |
-| [National Portal benefits](https://www.india.gov.in/category/benefits-social-development) and [identity services](https://www.india.gov.in/category/citizenship-visa-passports) | Service entries currently featured in those categories |
-| [Integrated Government Online Directory](https://igod.gov.in/sg/states) | State and union territory directories for finding the responsible department |
+A student says *“Meri scholarship mein dikkat hai.”*
 
-The server retrieves public pages and reuses each successful retrieval for up to five minutes. The results display the retrieval time in IST. If the publisher is unavailable or changes its page format, the app offers its official link. Only the selected source name goes to the lookup endpoint. Search terms, document photos and extracted text stay in the tab. Regional browser dictation may use the browser vendor’s speech service.
+1. **The app asks what the portal actually says**, with three large buttons:
+   **Defective**, **Rejected**, **I'm not sure**.
+2. **It reads the status back — “I heard ‘Defective’. Is that right?” — and does
+   nothing until the student agrees.** If they correct it (*“Nahi, rejected”*),
+   the answer is routed to the official National Scholarship Portal helpdesk
+   instead of a correction checklist. This read-back is the safety rule: a
+   rejected application and a defective one need completely different actions,
+   and acting on the wrong one wastes a student's only chance in that cycle.
+3. **If Defective is confirmed**, it asks what the correction remark says
+   (*“Scheme form mein course year galat hai”*), then reads out the first
+   verified step for opening that form — **“On the National Scholarship Portal,
+   open My Applications… Fill/Edit Application Form”** — showing the same
+   instruction in large text with its official source.
 
-Public feeds do not expose personal application status, approval decisions or submission rights. Those tasks belong in the issuer’s authenticated portal. Original source records remain in their published language. On-device voice input supports Indian English, and spoken readback of live text requires a suitable installed voice.
+Voice commands work throughout: **“dobara sunao”** repeats the step, **“ho gaya”**
+ticks it off. Every step carries an official `*.gov.in` link, its **last verified**
+date, and a visible marker when that source still needs a human check.
 
-## Start with Docker
+| Gate | Read-back | First step |
+| --- | --- | --- |
+| ![Status gate](docs/screenshots/status-gate.png) | ![Read-back](docs/screenshots/readback.png) | ![First step](docs/screenshots/first-step.png) |
+
+## When speech is unclear
+
+If one word cannot be placed, the app asks about **that word only** and keeps
+the student where they were — the three choices stay on screen
+([screenshot](docs/screenshots/unclear-hindi.png)). After two failed attempts it
+offers three other ways in: **tap a choice**, **type the words**, or **show the
+notice photo**. The microphone is always switched off while the app is speaking,
+and English portal words inside Hindi, Tamil or Bengali sentences
+(*“पोर्टल पर Defective लिखा है”*) are understood as portal words.
+
+Try the whole conversation without personal data: **Open a practice notice** at
+the bottom of the home screen loads a fictional scholarship notice, reads it on
+the device, and lets you correct any word it misread before continuing.
+
+## Run it
+
+### Docker (this is the supported path, and needs no keys)
 
 ```sh
+git clone https://github.com/WANAONTOP/kaagaz-saathi.git
+cd kaagaz-saathi
 docker compose up --build
 ```
 
-Open **http://localhost:3000/**. Choose a public-service lookup or read your own notice. The first build downloads the Node base image and npm dependencies. The local speech model and OCR files ship with the checkout. No API key or `.env` file is required. To change the host port, set `KAAGAZ_PUBLIC_PORT` as shown in `.env.example`. Run `docker compose down` to stop.
-
-## Try the Round 2 voice journey
-
-Open [the archived Round 2 walkthrough](https://kaagaz-saathi-bharat.vercel.app/round2.html) for the original sample scenarios or previously saved checklists.
-
-Keep **English** selected and turn on **Use on-device Indian English speech recognition**. For hands-free use, select **Continue by voice after each reply**, then tap the microphone. Allow microphone access and wait for **Listening…**.
-
-Try “My scholarship application says defective.” Listen to the proposed action and say **yes** to confirm or **no** to correct a misunderstanding. When asked what the remark says, say “a field in the scheme form,” then “yes.” The app reads the first correction step and links to the National Scholarship Portal. While following a checklist, say **repeat** or **done**. The microphone pauses for playback. Tap the main voice button or switch tabs to end the session.
-
-Use fictional details. The app masks common numeric identifiers in returned speech and photo text. Your browser’s speech service may already have processed the raw audio. Saving a step keeps the checklist and its progress in this browser. The practice notice is fictional.
-
-The on-device English option downloads about 42 MiB of model and engine assets on first use. If the mic is unavailable, type a question or choose **Open a practice notice**.
-
-**Theme:** Public infrastructure and civic services. The Round 2 demonstration focuses on scholarship paperwork.
-
-## Screenshots
-
-![Live ration-card directory lookup for Bihar](docs/screenshots/live-directory.png)
-
-<details>
-<summary>Mobile walkthrough in Tamil · ration after moving</summary>
-
-![Tamil mobile screen showing the first ration portability step and its official source](docs/screenshots/mobile-tamil-result.png)
-
-</details>
-
-## Run without Docker
-
-Open a terminal in the project folder and run `npm ci` to install the HTML parser for the live lookup endpoint. The server defaults to port 4177. On macOS or Linux, this command starts it on port 3000.
+Open **http://localhost:3000/**. First build downloads the Node base image and
+one npm dependency; the speech model, OCR models and audio clips ship in the
+repo. There is no `.env` to create and no key to paste.
 
 ```sh
+docker compose down        # stop
+KAAGAZ_PUBLIC_PORT=8080 docker compose up   # different host port
+```
+
+### Without Docker
+
+```sh
+npm ci
 KAAGAZ_PORT=3000 node serve.mjs
 ```
 
-On Windows, use PowerShell.
+Node 22+. The server serves `dist/` and one API route (`/api/directory`) used by
+the optional live lookup page.
 
-```powershell
-$env:KAAGAZ_PORT = '3000'
-node serve.mjs
-```
+### Environment variables
 
-Open <http://localhost:3000/>. The local server and Vercel both serve `GET /api/directory?source=scholarships`. No API key is required. A static-file-only deployment cannot serve live lookups.
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `KAAGAZ_PUBLIC_PORT` | `3000` | Host port published by Docker Compose |
+| `KAAGAZ_HOST` | `127.0.0.1` (`0.0.0.0` in the image) | Bind address |
+| `KAAGAZ_PORT` | `4177` (tests use this) | Port for `node serve.mjs` |
 
+**No secret keys, tokens or accounts are read at runtime.** There is no paid
+voice, OCR or LLM API in the path.
 
-## Known limitations
+## Screens
 
-- On-device recognition supports Indian English only. Hindi, Tamil, and Bengali dictation use the browser’s speech service. Recognition results depend on browser support, microphone permission, and service availability.
-- Kaagaz Saathi provides guidance only. Official portals handle applications and decisions.
-
-## Source layout
-
-The browser loads the authored JavaScript modules directly from `dist/`, so the project has no separate `src/` directory or compilation step.
-
-| Path | Purpose |
+| Page | What it is |
 | --- | --- |
-| `dist/live.mjs`, `dist/paperwork.mjs`, `dist/live-copy.mjs` | Live search, document evidence, voice, and localized controls |
-| `server/directory.mjs`, `api/directory.mjs` | Shared official-source reader and its Vercel entry point |
-| `server/igod-intermediates.crt` | Public ISRG certificate intermediates for IGOD’s incomplete TLS chain. Hostname and root verification are enabled. |
-| `dist/app.mjs` | Conversation, voice controls, and interface state |
-| `dist/voice.mjs` and `dist/privacy.mjs` | Spoken choices, action readback, and numeric masking |
-| `dist/guidance.mjs` | Topic matching, follow-up routing, and progress commands |
-| `dist/catalog.mjs` | Translated scenarios, steps, and official sources |
-| `dist/saved.mjs` | Validation and storage of checklist codes and progress |
-| `dist/photo.mjs` and `dist/ocr/` | In-browser text extraction and packaged models |
-| `dist/copy.mjs` | Interface translations |
-| `dist/audio/` | Speech clips for browsers without a matching native voice |
-| `tests/` | Route, storage, browser, and accessibility checks |
+| `/` | The voice conversation (scholarship, ration, pension) |
+| `/lookup.html` | Optional live official-directory lookup (NSP, NFSA, India.gov.in, IGOD) |
+| `/round2.html` | Redirect to `/` for older links |
 
-## Run the checks
+## How it is built
 
-```sh
-npm test
+```
+content/guidance.json   every instruction, its official URL, lastVerified, TODO note
+tools/build-content.mjs validates the JSON and generates dist/content.mjs
+dist/guidance.mjs       the dialogue state machine (pure functions, unit tested)
+dist/app.mjs            conversation UI, voice, microphone/TTS interlock
+dist/catalog.mjs        services, prompts, wording in four languages
+dist/copy.mjs           interface strings in four languages
+dist/voice.mjs          spoken confirmations and choice matching
+dist/photo.mjs, ocr/    on-device notice reading (tesseract.js + per-script models)
+dist/audio/             recorded fallback voice for browsers without a local voice
+server/directory.mjs    small server-side reader for the optional live lookup
+tests/                  state machine, content, and real-browser tests
 ```
 
-For browser and accessibility tests, keep the app running in one terminal. The tests assume port 4177. If you started the app on port 3000, set `KAAGAZ_PREVIEW_URL` to `http://localhost:3000/` in the test terminal. Then install the development tools and run the browser suite.
+The dialogue is a small explicit state machine. `guideFor()` answers a turn,
+`confirmTransition()` handles the read-back, and both are pure functions, so the
+whole conversation is tested without a browser:
+
+| Test | What it proves |
+| --- | --- |
+| `tests/dialogue.test.mjs` | The scripted scholarship journey, tap vs voice, the Rejected correction, unclear-word repair, both gates, four languages |
+| `tests/guidance.test.mjs` | 32 routing fixtures, spoken menu labels, saved-case storage |
+| `tests/content.test.mjs` | Every instruction has a gov URL + last-verified date; TODO list is explicit |
+| `tests/spec.test.mjs` | Real browser: home prompt in 4 languages, three choices, correction to helpdesk, unclear + two-failure fallback, microphone off during playback |
+| `tests/browser.test.mjs` | Mobile/desktop layout, accessibility (axe), OCR, save/resume, audio |
+
+## Content rules
+
+- Every instruction lives in `content/guidance.json`, with an official source
+  URL and a `lastVerified` date.
+- The app never states a deadline or amount it cannot source. Asked for a
+  deadline, it says it does not have a verified one and points at the portal.
+- Sources marked `"todo": true` are shown in the app as **“Source to be
+  verified”** and listed at the end of this file. They are the ones a human still
+  has to confirm.
+- Changing content: edit the JSON, run `npm run content`, run `npm test`.
+
+## Tests
 
 ```sh
-npm install
+npm test                 # state machine + content + routing (no browser)
+npm run test:browser     # real Chromium; keep the app running on :4177
+```
+
+Browser tests need Playwright's Chromium:
+
+```sh
 npx playwright-core install chromium --only-shell
-npm run test:browser
 ```
 
-Run `node --test tests/offline-voice.test.mjs` with the same server running to send the synthetic student recording through Chromium's virtual microphone. The test runs the packaged speech model and checks the route using the actual recognized words. The `Judge startup` GitHub Actions workflow builds and boots Docker Compose on a fresh Ubuntu runner.
+## Limitations (read these before judging the demo)
 
-The written routing fixtures are in `tests/routing-cases.json`. Run `node tools/check-scholarship-links.mjs` with a network connection and the browser tools installed to check the two official scholarship pages.
+- **Voice recognition quality is the browser's.** Chrome/Edge send audio to
+  their speech service (Hindi, Tamil, Bengali); the bundled on-device model
+  understands Indian English only, so an offline phone gets English dictation
+  and recorded prompts in the other languages.
+- **Speech synthesis depends on installed voices.** Where no local voice exists,
+  the app plays its recorded clips; new wording needs new clips
+  (`node tools/generate-audio.mjs --missing`).
+- **We cannot read a personal application status.** Public portals require
+  sign-in; the student reads the status and tells the app, which reads it back.
+- **One correction path is verified end to end** (Defective → scheme form). The
+  Basic Information branch and the other two journeys are shorter checklists,
+  not a full product.
+- **The live lookup page needs the network** and reuses a page for five minutes;
+  when a publisher is unavailable it links out rather than guessing.
+- Reading a notice photo is Tesseract on the device: handwriting and bad light
+  are out of scope, and the student must check the words before continuing.
 
-The browser tests save screenshots under `.qa/`. After changing spoken copy or case guidance, regenerate the included speech clips using FFmpeg and the [eSpeak NG Emscripten package](https://github.com/echogarden-project/espeak-ng-emscripten).
+## TODO: verify before launch
 
-```sh
-npm install --no-save @echogarden/espeak-ng-emscripten@0.3.5
-node tools/generate-audio.mjs
-```
+These are visible in the app as “Source to be verified”. Nothing here is
+invented; each needs a human to open the official page and confirm the wording.
+
+1. **NSP student FAQ** (`scholarships.gov.in/public/faq/schemeguidelines/studentFAQs`)
+   — confirm the question number and the exact on-screen labels
+   *My Applications → Proceed → Fill/Edit Application Form*.
+2. **Bihar pension registration** (`sspmis.bihar.gov.in`) — confirm the current
+   document list (Aadhaar, bank passbook, voter ID, photo) and eligibility.
+3. **ONORC / ration portability FAQ** (`dfpd.gov.in/faqs/en`) — confirm the entry
+   that covers using an existing NFSA card in another state, and that the
+   Mera Ration 2.0 guide is still the right pointer.
+
+Sources checked and marked verified on 2026-11-30 (all return HTTP 200):
+`scholarships.gov.in/All-Scholarships`, `scholarships.gov.in/nsphelpdesk`,
+`sspmis.bihar.gov.in` (status page), `myscheme.gov.in`,
+`nfsa.gov.in/doc/FAQ_for_Mera_Ration_2.pdf`,
+`nfsa.gov.in/portal/ration_card_state_portals_aa`.
+
+## Demo, pitch and build log
+
+- [`DEMO.md`](DEMO.md) — the 3-minute script, with what to say and click.
+- [`PITCH.md`](PITCH.md) — problem, users, dependencies, launch plan, slide outline.
+- [`PROGRESS.md`](PROGRESS.md) — what was built, what is failing, what is next.
+
+## Licence
+
+MIT. Not a government service; official portals decide every application.

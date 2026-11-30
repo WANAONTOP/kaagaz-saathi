@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await page.goto('http://127.0.0.1:4177/', { waitUntil: 'networkidle' });
+await page.screenshot({ path: '/tmp/home.png', fullPage: true });
+await page.fill('#message', 'Meri scholarship mein dikkat hai');
+await page.click('#submit');
+await page.getByRole('button', { name: 'Defective', exact: true }).click();
+await page.getByRole('button', { name: 'Yes, that’s right', exact: true }).click();
+await page.getByRole('button', { name: 'A field in the scheme form', exact: true }).click();
+await page.waitForTimeout(300);
+await page.screenshot({ path: '/tmp/step.png', fullPage: true });
+console.log((await page.locator('#reply').innerText()).split('\n').slice(-6).join(' | '));
+await browser.close();

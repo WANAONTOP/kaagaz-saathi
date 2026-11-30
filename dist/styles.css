@@ -422,6 +422,8 @@ textarea::placeholder { color: #526860; opacity: 1; }
 }
 .next-card h3 { margin-top: .25rem; }
 .next-card .next-label { margin: 0; font-weight: 700; color: var(--brand-strong); font-size: .89rem; }
+.source-block { display: grid; gap: .18rem; margin-top: .1rem; }
+.source-stamp { font-size: .82rem; color: var(--muted); }
 .source-link { display: inline-block; padding-block: .55rem .13rem; font-size: .92rem; line-height: 1.4; word-break: break-word; text-underline-offset: .18rem; }
 .source-note { color: var(--muted); }
 .next-card .source-note { margin: .45rem 0 0; font-size: .86rem; }

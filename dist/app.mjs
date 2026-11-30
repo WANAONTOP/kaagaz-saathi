@@ -467,7 +467,15 @@ function sourceLink(id) {
 }
 
 function addSource(card, id) {
-  card.append(element('p', word('source'), 'source-note'), sourceLink(id));
+  const source = sources[id];
+  const block = element('div', '', 'source-block');
+  const stamp = element('span', '', 'source-stamp');
+  stamp.append(document.createTextNode(source.todo
+    ? word('verifyTodo')
+    : word('sourceVerified', { date: source.lastVerified })));
+  stamp.title = source.note ?? '';
+  block.append(sourceLink(id), stamp);
+  card.append(element('p', word('source'), 'source-note'), block);
 }
 
 function progress(plan) {

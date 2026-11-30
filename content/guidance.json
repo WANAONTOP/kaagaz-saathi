@@ -1,0 +1,311 @@
+{
+  "schema": "kaagaz-saathi/guidance@1",
+  "lastVerified": "2026-11-30",
+  "sources": {
+    "nspDates": {
+      "title": {
+        "en": "Check dates for your scholarship",
+        "hi": "अपनी छात्रवृत्ति की तारीखें देखें",
+        "ta": "உங்கள் உதவித்தொகைக்கான தேதிகளைப் பாருங்கள்",
+        "bn": "আপনার বৃত্তির তারিখ দেখুন"
+      },
+      "url": "https://scholarships.gov.in/All-Scholarships",
+      "lastVerified": "2026-11-30",
+      "todo": false
+    },
+    "nsp": {
+      "title": {
+        "en": "National Scholarship Portal · Student FAQs, question 8",
+        "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल · छात्र FAQ, प्रश्न 8",
+        "ta": "தேசிய உதவித்தொகை தளம் · மாணவர் கேள்விகள், கேள்வி 8",
+        "bn": "জাতীয় বৃত্তি পোর্টাল · শিক্ষার্থীদের প্রশ্ন, প্রশ্ন ৮"
+      },
+      "url": "https://scholarships.gov.in/public/faq/schemeguidelines/studentFAQs",
+      "lastVerified": "2026-11-30",
+      "todo": true,
+      "note": "Confirm the exact FAQ question number and the on-screen menu labels before launch."
+    },
+    "nsphelp": {
+      "title": {
+        "en": "National Scholarship Portal · Helpdesk",
+        "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल · सहायता",
+        "ta": "தேசிய உதவித்தொகை தளம் · உதவி மையம்",
+        "bn": "জাতীয় বৃত্তি পোর্টাল · সহায়তা কেন্দ্র"
+      },
+      "url": "https://scholarships.gov.in/nsphelpdesk",
+      "lastVerified": "2026-11-30",
+      "todo": false
+    },
+    "bihar": {
+      "title": {
+        "en": "Government of Bihar · Old-age pension registration",
+        "hi": "बिहार सरकार · वृद्धजन पेंशन पंजीकरण",
+        "ta": "பீகார் அரசு · முதியோர் ஓய்வூதியப் பதிவு",
+        "bn": "বিহার সরকার · বার্ধক্য পেনশন নিবন্ধন"
+      },
+      "url": "https://www.sspmis.bihar.gov.in/RegisterNewBeneficiary.action",
+      "lastVerified": "2026-11-30",
+      "todo": true,
+      "note": "Confirm the current document list and eligibility conditions on the form."
+    },
+    "biharStatus": {
+      "title": {
+        "en": "Government of Bihar · Pension application status",
+        "hi": "बिहार सरकार · पेंशन आवेदन की स्थिति",
+        "ta": "பீகார் அரசு · ஓய்வூதிய விண்ணப்ப நிலை",
+        "bn": "বিহার সরকার · পেনশন আবেদনের অবস্থা"
+      },
+      "url": "https://www.sspmis.bihar.gov.in/",
+      "lastVerified": "2026-11-30",
+      "todo": false
+    },
+    "myscheme": {
+      "title": {
+        "en": "Government of India · myScheme",
+        "hi": "भारत सरकार · myScheme",
+        "ta": "இந்திய அரசு · myScheme",
+        "bn": "ভারত সরকার · myScheme"
+      },
+      "url": "https://www.myscheme.gov.in/",
+      "lastVerified": "2026-11-30",
+      "todo": false
+    },
+    "onorc": {
+      "title": {
+        "en": "Food and Public Distribution · Ration portability FAQ",
+        "hi": "खाद्य और सार्वजनिक वितरण विभाग · राशन पोर्टेबिलिटी FAQ",
+        "ta": "உணவு மற்றும் பொது விநியோகத் துறை · ரேஷன் அட்டை இடமாற்றக் கேள்விகள்",
+        "bn": "খাদ্য ও গণবণ্টন বিভাগ · রেশন বহনযোগ্যতার প্রশ্নোত্তর"
+      },
+      "url": "https://dfpd.gov.in/faqs/en",
+      "lastVerified": "2026-11-30",
+      "todo": true,
+      "note": "Confirm the FAQ entry that covers using a card in another state."
+    },
+    "meraRation": {
+      "title": {
+        "en": "National Food Security Portal · Mera Ration 2.0",
+        "hi": "राष्ट्रीय खाद्य सुरक्षा पोर्टल · मेरा राशन 2.0",
+        "ta": "தேசிய உணவுப் பாதுகாப்புத் தளம் · மேரா ரேஷன் 2.0",
+        "bn": "জাতীয় খাদ্য সুরক্ষা পোর্টাল · মেরা রেশন ২.০"
+      },
+      "url": "https://nfsa.gov.in/doc/FAQ_for_Mera_Ration_2.pdf",
+      "lastVerified": "2026-11-30",
+      "todo": false
+    },
+    "nfsaPortals": {
+      "title": {
+        "en": "National Food Security Portal · State and UT portals",
+        "hi": "राष्ट्रीय खाद्य सुरक्षा पोर्टल · राज्य और केंद्रशासित प्रदेश",
+        "ta": "தேசிய உணவுப் பாதுகாப்புத் தளம் · மாநிலத் தளங்கள்",
+        "bn": "জাতীয় খাদ্য সুরক্ষা পোর্টাল · রাজ্য ও কেন্দ্রশাসিত অঞ্চলের পোর্টাল"
+      },
+      "url": "https://nfsa.gov.in/portal/ration_card_state_portals_aa",
+      "lastVerified": "2026-11-30",
+      "todo": false
+    }
+  },
+  "guides": {
+    "scholarship-remark": {
+      "topic": "scholarship",
+      "summary": {
+        "en": "The exact correction depends on the remark in your application.",
+        "hi": "सही सुधार आपके आवेदन में लिखी टिप्पणी पर निर्भर है।",
+        "ta": "செய்ய வேண்டிய திருத்தம் உங்கள் விண்ணப்பக் குறிப்பைப் பொறுத்தது.",
+        "bn": "কী সংশোধন করতে হবে তা আবেদনের মন্তব্যের ওপর নির্ভর করে।"
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Read the correction remark",
+            "hi": "सुधार की टिप्पणी पढ़ें",
+            "ta": "திருத்தக் குறிப்பைப் படியுங்கள்",
+            "bn": "সংশোধনের মন্তব্য পড়ুন"
+          },
+          "instructions": {
+            "en": "Open your application in the official National Scholarship Portal. Find the correction remark, then come back and tell Kaagaz Saathi what it asks you to change.",
+            "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल पर अपना आवेदन खोलें। सुधार की टिप्पणी देखें, फिर कागज़ साथी को बताएं कि उसमें क्या बदलने को कहा है।",
+            "ta": "அதிகாரப்பூர்வ தேசிய உதவித்தொகைத் தளத்தில் விண்ணப்பத்தைத் திறந்து குறிப்பைப் பாருங்கள். எதை மாற்றச் சொல்கிறது என்பதை மீண்டும் இங்கே சொல்லுங்கள்.",
+            "bn": "জাতীয় বৃত্তি পোর্টালে আবেদনটি খুলুন। সংশোধনের মন্তব্যটি দেখে এখানে ফিরে বলুন কী বদলাতে বলা হয়েছে।"
+          },
+          "source": "nsp"
+        }
+      ]
+    },
+    "scholarship-scheme": {
+      "topic": "scholarship",
+      "summary": {
+        "en": "The remark asks for a correction in your scheme application form.",
+        "hi": "टिप्पणी में योजना के आवेदन फ़ॉर्म में सुधार माँगा गया है।",
+        "ta": "திட்ட விண்ணப்பப் படிவத்தில் ஒரு திருத்தம் கோரப்பட்டுள்ளது.",
+        "bn": "মন্তব্যে প্রকল্পের আবেদন ফর্মে সংশোধন চাওয়া হয়েছে।"
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Open the form for editing",
+            "hi": "सुधार के लिए फ़ॉर्म खोलें",
+            "ta": "திருத்தப் படிவத்தைத் திறக்கவும்",
+            "bn": "সংশোধনের জন্য ফর্ম খুলুন"
+          },
+          "instructions": {
+            "en": "On the National Scholarship Portal, open My Applications. Choose Proceed on the affected application, then select Fill/Edit Application Form.",
+            "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल में My Applications खोलें। उस आवेदन पर Proceed चुनें, फिर Fill/Edit Application Form खोलें।",
+            "ta": "தேசிய உதவித்தொகைத் தளத்தில் My Applications திறக்கவும். சம்பந்தப்பட்ட விண்ணப்பத்தின் Proceed பொத்தானைத் தேர்ந்தெடுத்து Fill/Edit Application Form திறக்கவும்.",
+            "bn": "জাতীয় বৃত্তি পোর্টালে My Applications খুলুন। সংশ্লিষ্ট আবেদনে Proceed বেছে নিয়ে Fill/Edit Application Form খুলুন।"
+          },
+          "source": "nsp"
+        },
+        {
+          "title": {
+            "en": "Make the requested correction and submit",
+            "hi": "माँगा गया सुधार करके आवेदन जमा करें",
+            "ta": "கோரிய திருத்தத்தைச் செய்து சமர்ப்பிக்கவும்",
+            "bn": "চাওয়া সংশোধন করে আবেদন জমা দিন"
+          },
+          "instructions": {
+            "en": "Update the field named in the remark. Review the change and submit the corrected application through the official portal.",
+            "hi": "टिप्पणी में बताए गए फ़ील्ड को सुधारें। बदलाव देखकर आधिकारिक पोर्टल पर संशोधित आवेदन जमा करें।",
+            "ta": "குறிப்பில் குறிப்பிடப்பட்ட புலத்தை மாற்றுங்கள். மாற்றத்தைச் சரிபார்த்து, அதிகாரப்பூர்வத் தளத்தில் திருத்திய விண்ணப்பத்தைச் சமர்ப்பிக்கவும்.",
+            "bn": "মন্তব্যে যে ঘরটির কথা বলা হয়েছে সেটি সংশোধন করুন। বদলটি দেখে সরকারি পোর্টালে আবেদন জমা দিন।"
+          },
+          "source": "nsp"
+        }
+      ]
+    },
+    "scholarship-basic": {
+      "topic": "scholarship",
+      "summary": {
+        "en": "Basic Information corrections have separate conditions on the portal.",
+        "hi": "पोर्टल पर मूल जानकारी में सुधार की अलग शर्तें हैं।",
+        "ta": "அடிப்படைத் தகவல் திருத்தத்துக்குத் தளத்தில் தனி நிபந்தனைகள் உள்ளன.",
+        "bn": "পোর্টালে মৌলিক তথ্য সংশোধনের আলাদা শর্ত আছে।"
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Check the Basic Information instructions",
+            "hi": "मूल जानकारी के निर्देश देखें",
+            "ta": "அடிப்படைத் தகவலுக்கான வழிமுறையைப் பாருங்கள்",
+            "bn": "মৌলিক তথ্যের নির্দেশনা দেখুন"
+          },
+          "instructions": {
+            "en": "Read the Basic Information branch of question 8 in the official Student FAQs. If you have several active applications or editing is locked, ask the portal helpdesk before choosing Withdraw. Withdrawing a fresh application is irreversible.",
+            "hi": "आधिकारिक Student FAQs के प्रश्न 8 में Basic Information वाला भाग पढ़ें। कई आवेदन सक्रिय हैं या संपादन बंद है तो Withdraw चुनने से पहले पोर्टल के सहायता केंद्र से पूछें। नया आवेदन वापस लेने के बाद उसे बहाल नहीं कर सकते।",
+            "ta": "அதிகாரப்பூர்வ மாணவர் கேள்விகளில் கேள்வி 8-இன் Basic Information பகுதியைப் படியுங்கள். பல விண்ணப்பங்கள் செயலில் இருந்தால் அல்லது திருத்த முடியாவிட்டால் Withdraw என்பதைத் தேர்வுசெய்யும் முன் உதவி மையத்தை அணுகுங்கள். புதிய விண்ணப்பத்தைத் திரும்பப் பெற்றால் அதை மீட்டெடுக்க முடியாது.",
+            "bn": "সরকারি Student FAQs-এর ৮ নম্বর প্রশ্নে Basic Information অংশটি পড়ুন। একাধিক সক্রিয় আবেদন থাকলে বা সম্পাদনা বন্ধ থাকলে Withdraw বেছে নেওয়ার আগে পোর্টালের সহায়তা কেন্দ্রে জিজ্ঞেস করুন। নতুন আবেদন প্রত্যাহার করলে সেটি আর ফেরানো যায় না।"
+          },
+          "source": "nsp"
+        }
+      ]
+    },
+    "pension-prepare": {
+      "topic": "pension",
+      "summary": {
+        "en": "This checklist is for Bihar’s Mukhyamantri Vriddhjan Pension Yojana.",
+        "hi": "यह सूची बिहार की मुख्यमंत्री वृद्धजन पेंशन योजना के लिए है।",
+        "ta": "இந்தப் பட்டியல் பீகாரின் முதலமைச்சர் முதியோர் ஓய்வூதியத் திட்டத்திற்கானது.",
+        "bn": "এই তালিকাটি বিহারের মুখ্যমন্ত্রী বার্ধক্য পেনশন যোজনার জন্য।"
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Compare your documents with the official form",
+            "hi": "आधिकारिक फ़ॉर्म से अपने दस्तावेज़ मिलाएँ",
+            "ta": "அதிகாரப்பூர்வப் படிவத்துடன் ஆவணங்களைச் சரிபார்க்கவும்",
+            "bn": "সরকারি ফর্মের সঙ্গে আপনার নথি মিলিয়ে দেখুন"
+          },
+          "instructions": {
+            "en": "Bihar’s registration form lists Aadhaar, bank passbook, voter ID and a photo. Check what you already have and use the official form to confirm the latest requirements.",
+            "hi": "बिहार के पंजीकरण फ़ॉर्म में आधार, बैंक पासबुक, मतदाता पहचान पत्र और फ़ोटो की सूची है। देखें कि आपके पास क्या है और ताज़ा ज़रूरतें आधिकारिक फ़ॉर्म से मिलाएँ।",
+            "ta": "பீகார் பதிவுப் படிவத்தில் ஆதார், வங்கிக் கணக்குப் புத்தகம், வாக்காளர் அட்டை மற்றும் புகைப்படம் பட்டியலிடப்பட்டுள்ளன. எவை உங்களிடம் உள்ளன என்று பார்த்து தற்போதைய தேவைகளை அதிகாரப்பூர்வப் படிவத்தில் உறுதிசெய்யுங்கள்.",
+            "bn": "বিহারের নিবন্ধন ফর্মে আধার, ব্যাংক পাসবই, ভোটার পরিচয়পত্র ও ছবি তালিকাভুক্ত আছে। আপনার কাছে কী আছে দেখুন এবং বর্তমান প্রয়োজনীয়তা সরকারি ফর্মে মিলিয়ে নিন।"
+          },
+          "source": "bihar"
+        },
+        {
+          "title": {
+            "en": "Open Bihar’s official application",
+            "hi": "बिहार का आधिकारिक आवेदन खोलें",
+            "ta": "பீகாரின் அதிகாரப்பூர்வ விண்ணப்பத்தைத் திறக்கவும்",
+            "bn": "বিহারের সরকারি আবেদন খুলুন"
+          },
+          "instructions": {
+            "en": "When your documents are ready, review the official registration form and complete the application there if it applies to you.",
+            "hi": "दस्तावेज़ तैयार होने पर आधिकारिक पंजीकरण फ़ॉर्म देखें और योजना आप पर लागू हो तो वहीं आवेदन पूरा करें।",
+            "ta": "ஆவணங்கள் தயாரானதும் அதிகாரப்பூர்வப் பதிவுப் படிவத்தைப் பாருங்கள். திட்டம் உங்களுக்குப் பொருந்தினால் அங்கேயே விண்ணப்பத்தைப் பூர்த்தி செய்யுங்கள்.",
+            "bn": "নথি প্রস্তুত হলে সরকারি নিবন্ধন ফর্মটি দেখুন। প্রকল্পটি আপনার ক্ষেত্রে প্রযোজ্য হলে সেখানেই আবেদন সম্পূর্ণ করুন।"
+          },
+          "source": "bihar"
+        }
+      ]
+    },
+    "ration-existing": {
+      "topic": "ration",
+      "summary": {
+        "en": "One Nation One Ration Card lets eligible NFSA households use their existing card across states.",
+        "hi": "वन नेशन वन राशन कार्ड से पात्र NFSA परिवार मौजूदा कार्ड दूसरे राज्यों में भी इस्तेमाल कर सकते हैं।",
+        "ta": "ஒரே நாடு ஒரே ரேஷன் அட்டை மூலம் தகுதியுள்ள NFSA குடும்பங்கள் உள்ள அட்டையை வேறு மாநிலங்களிலும் பயன்படுத்தலாம்.",
+        "bn": "এক দেশ এক রেশন কার্ডের মাধ্যমে যোগ্য NFSA পরিবার বর্তমান কার্ড অন্য রাজ্যেও ব্যবহার করতে পারে।"
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Find an enabled Fair Price Shop",
+            "hi": "सुविधा वाली उचित मूल्य दुकान खोजें",
+            "ta": "இந்த வசதி உள்ள நியாய விலைக் கடையைக் கண்டறியுங்கள்",
+            "bn": "সুবিধাযুক্ত ন্যায্যমূল্যের দোকান খুঁজুন"
+          },
+          "instructions": {
+            "en": "Use the official Mera Ration 2.0 guide to find a nearby Fair Price Shop. Check whether the shop supports ePoS and interstate ration portability.",
+            "hi": "पास की उचित मूल्य दुकान खोजने के लिए आधिकारिक मेरा राशन 2.0 गाइड देखें। दुकान पर ePoS और दूसरे राज्य के कार्ड की सुविधा की पुष्टि करें।",
+            "ta": "அருகிலுள்ள நியாய விலைக் கடையைக் கண்டறிய அதிகாரப்பூர்வ மேரா ரேஷன் 2.0 வழிகாட்டியைப் பயன்படுத்துங்கள். அங்கு ePoS வசதியும் மாநிலங்களுக்கு இடையிலான ரேஷன் வசதியும் உள்ளதா என்று கேளுங்கள்.",
+            "bn": "কাছের ন্যায্যমূল্যের দোকান খুঁজতে সরকারি মেরা রেশন ২.০ নির্দেশিকা ব্যবহার করুন। দোকানে ePoS ও আন্তঃরাজ্য রেশনের সুবিধা আছে কি না দেখে নিন।"
+          },
+          "source": "meraRation"
+        },
+        {
+          "title": {
+            "en": "Ask to use your existing NFSA card",
+            "hi": "मौजूदा NFSA कार्ड इस्तेमाल करने को कहें",
+            "ta": "உள்ள NFSA அட்டையைப் பயன்படுத்தக் கேளுங்கள்",
+            "bn": "বর্তমান NFSA কার্ড ব্যবহার করতে বলুন"
+          },
+          "instructions": {
+            "en": "At the enabled shop, ask to use your home-state NFSA card under One Nation One Ration Card. Follow the shop’s official authentication process.",
+            "hi": "सुविधा वाली दुकान पर वन नेशन वन राशन कार्ड के तहत अपने गृह राज्य का NFSA कार्ड इस्तेमाल करने को कहें। दुकान की आधिकारिक सत्यापन प्रक्रिया का पालन करें।",
+            "ta": "இந்த வசதி உள்ள கடையில், ஒரே நாடு ஒரே ரேஷன் அட்டை திட்டத்தின் கீழ் சொந்த மாநில NFSA அட்டையைப் பயன்படுத்தக் கேளுங்கள். கடையின் அதிகாரப்பூர்வ சரிபார்ப்பு முறையைப் பின்பற்றுங்கள்.",
+            "bn": "সুবিধাযুক্ত দোকানে এক দেশ এক রেশন কার্ডের অধীনে নিজের রাজ্যের NFSA কার্ড ব্যবহার করতে বলুন। দোকানের সরকারি যাচাইকরণ পদ্ধতি অনুসরণ করুন।"
+          },
+          "source": "onorc"
+        }
+      ]
+    },
+    "ration-check": {
+      "topic": "ration",
+      "summary": {
+        "en": "Ration portability applies to eligible households with an existing NFSA card.",
+        "hi": "राशन पोर्टेबिलिटी मौजूदा NFSA कार्ड वाले पात्र परिवारों पर लागू है।",
+        "ta": "ரேஷன் இடமாற்ற வசதி ஏற்கெனவே NFSA அட்டை உள்ள தகுதியான குடும்பங்களுக்குப் பொருந்தும்.",
+        "bn": "রেশন বহনযোগ্যতার সুবিধা বর্তমান NFSA কার্ড থাকা যোগ্য পরিবারের জন্য।"
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Confirm your card type with your state",
+            "hi": "अपने राज्य से कार्ड का प्रकार पता करें",
+            "ta": "அட்டையின் வகையை மாநிலத் தளத்தில் சரிபார்க்கவும்",
+            "bn": "রাজ্যের পোর্টালে কার্ডের ধরন যাচাই করুন"
+          },
+          "instructions": {
+            "en": "Use the official NFSA directory to find your home state’s ration-card service. Ask whether your household has an AAY or PHH card, or how to apply if you do not have a card.",
+            "hi": "अपने गृह राज्य की राशन कार्ड सेवा आधिकारिक NFSA सूची में खोजें। पता करें कि आपके परिवार का कार्ड AAY या PHH है या, कार्ड न हो तो, आवेदन कैसे करें।",
+            "ta": "உங்கள் சொந்த மாநில ரேஷன் அட்டை சேவையை அதிகாரப்பூர்வ NFSA பட்டியலில் தேடுங்கள். குடும்பத்திடம் AAY அல்லது PHH அட்டை உள்ளதா, அட்டை இல்லையெனில் எப்படி விண்ணப்பிப்பது என்று கேளுங்கள்.",
+            "bn": "সরকারি NFSA তালিকা থেকে নিজের রাজ্যের রেশন কার্ড পরিষেবাটি খুঁজুন। আপনার পরিবারের AAY বা PHH কার্ড আছে কি না, অথবা কার্ড না থাকলে কীভাবে আবেদন করবেন, জেনে নিন।"
+          },
+          "source": "nfsaPortals"
+        }
+      ]
+    }
+  }
+}
