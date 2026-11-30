@@ -40,18 +40,47 @@ jobs:
           curl -fsS http://localhost:3000/practice-notice.png >/dev/null
           curl -fsS http://localhost:3000/lookup.html >/dev/null
 
-      - name: Browser tests against the container
-        env:
-          KAAGAZ_PREVIEW_URL: http://localhost:3000/
+      - name: Install the browser used by the tests
         run: |
           npm install --no-save playwright-core@1.65.1 axe-core@4.14.1
           npx playwright-core install --with-deps chromium --only-shell
-          node --test --test-timeout=90000 tests/spec.test.mjs tests/browser.test.mjs tests/live-browser.test.mjs
-          node --test tests/offline-voice.test.mjs
 
-      - name: Container log, on failure
+      # Each file runs in its own step so a failure names the file.
+      - name: The scholarship journey in a real browser (gate, read-back, helpdesk, unclear word)
+        env:
+          KAAGAZ_PREVIEW_URL: http://localhost:3000/
+        run: node --test --test-reporter=spec --test-timeout=90000 tests/spec.test.mjs
+
+      - name: Layout, accessibility, OCR, save/resume and voice
+        env:
+          KAAGAZ_PREVIEW_URL: http://localhost:3000/
+          KAAGAZ_TEST_OUTPUT: .qa/
+        run: node --test --test-reporter=spec --test-timeout=90000 tests/browser.test.mjs
+
+      - name: On-device recognizer with the network blocked
+        env:
+          KAAGAZ_PREVIEW_URL: http://localhost:3000/
+        run: node --test --test-timeout=110000 tests/offline-voice.test.mjs
+
+      - name: Live directory lookup (needs the public internet, not the app)
+        continue-on-error: true
+        env:
+          KAAGAZ_PREVIEW_URL: http://localhost:3000/
+        run: node --test --test-reporter=spec --test-timeout=60000 tests/live-browser.test.mjs
+
+      - name: Container status and log, on failure
         if: failure()
-        run: docker compose logs --no-color
+        run: |
+          docker compose ps
+          docker compose logs --no-color --tail 80
+
+      - name: Screenshots from the failing run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-screenshots
+          path: .qa/
+          if-no-files-found: ignore
 
       - if: always()
         run: docker compose down
