@@ -204,7 +204,10 @@ function useMicrophone() {
     state.voiceSession = true;
     state.autoRead = true;
     syncInput();
-    speak(word('voiceIntro'), 'voiceIntro', listenAgain);
+    // The spoken prompt comes first, in the selected language, then the privacy
+    // reminder; the microphone only opens after both finish.
+    speak(word('stuckPrompt'), 'stuckPrompt',
+      () => speak(word('voiceIntro'), 'voiceIntro', listenAgain));
     return;
   }
   startListening();

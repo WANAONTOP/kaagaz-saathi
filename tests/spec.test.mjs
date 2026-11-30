@@ -138,11 +138,16 @@ test('the microphone stays off while the app is reading aloud', async () => {
     // Playback has started and the microphone has not.
     assert.equal(await page.evaluate(() => !!window.vt.sound), true);
     assert.equal(await page.evaluate(() => window.vt.mic), false);
-    await page.evaluate(() => {
+    const end = () => page.evaluate(() => {
       const active = window.vt.utterance;
       window.vt.sound = null;
       active.onend();
     });
+    // Prompt, then the privacy reminder: still speaking, still not listening.
+    await end();
+    assert.equal(await page.evaluate(() => !!window.vt.sound), true);
+    assert.equal(await page.evaluate(() => window.vt.mic), false, 'the second line also holds the microphone');
+    await end();
     assert.equal(await page.evaluate(() => window.vt.mic), true, 'listening resumes after playback');
     await page.evaluate(() => { window.vt.mic = false; });
     assert.equal(await page.evaluate(() => window.vt.overlap), 0, 'speech and microphone never overlap');

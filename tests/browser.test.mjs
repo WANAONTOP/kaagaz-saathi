@@ -366,7 +366,8 @@ test('opt-in conversation confirms, retries and advances without taps or overlap
     await page.locator('#voice-mode').check();
     await page.locator('#local-voice').uncheck();
     await page.locator('#mic').click();
-    await finishAudio();
+    await finishAudio();   // spoken prompt
+    await finishAudio();   // privacy reminder
     await say('Bihar pension papers. OTP is 123456.');
     assert.doesNotMatch(await page.inputValue('#message'), /123456/);
     assert.match(await page.locator('#input-feedback').innerText(), /Compare your documents/i);
