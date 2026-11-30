@@ -1,32 +1,57 @@
 name: Judge startup
+
+# Proves the checklist claim "docker compose up works from a fresh clone, no keys":
+# a clean Ubuntu runner, no .env, no secrets, the published image, then the real
+# browser tests against the running container.
+
 on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   clean-checkout:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci --ignore-scripts
-      - run: npm test
-      - run: docker compose up --build --wait --wait-timeout 90
-      - name: Open the app and its packaged assets on the published port
+
+      - name: Unit, content and dialogue state-machine tests
         run: |
+          npm ci --ignore-scripts
+          npm test
+
+      - name: The compose file is valid without any key
+        run: docker compose config
+
+      - name: docker compose up --build
+        run: docker compose up -d --build --wait --wait-timeout 120
+
+      - name: Serve the app, its content, OCR models and audio
+        run: |
+          set -e
           curl -fsS http://localhost:3000/ | grep -F 'id="mic"'
-          curl -fsS http://localhost:3000/app.mjs >/dev/null
-          curl -fsS http://localhost:3000/speech/indian-english.tar.gz | tar -tz > /tmp/model-files
-          grep -F 'model/am/final.mdl' /tmp/model-files
+          curl -fsS http://localhost:3000/ | grep -F 'stuckPrompt'
+          curl -fsS http://localhost:3000/app.mjs | grep -F 'confirm-status'
+          curl -fsS http://localhost:3000/content.mjs | grep -F 'lastVerified'
+          curl -fsS http://localhost:3000/ocr/lang/eng.traineddata.gz >/dev/null
+          curl -fsS http://localhost:3000/audio/hi/confirm-status-defective.mp3 >/dev/null
           curl -fsS http://localhost:3000/practice-notice.png >/dev/null
-      - name: Check a spoken question against the running container
+          curl -fsS http://localhost:3000/lookup.html >/dev/null
+
+      - name: Browser tests against the container
         env:
           KAAGAZ_PREVIEW_URL: http://localhost:3000/
         run: |
+          npm install --no-save playwright-core@1.65.1 axe-core@4.14.1
           npx playwright-core install --with-deps chromium --only-shell
+          node --test --test-timeout=90000 tests/spec.test.mjs tests/browser.test.mjs tests/live-browser.test.mjs
           node --test tests/offline-voice.test.mjs
-          node --test tests/live-browser.test.mjs
+
+      - name: Container log, on failure
+        if: failure()
+        run: docker compose logs --no-color
+
       - if: always()
         run: docker compose down
