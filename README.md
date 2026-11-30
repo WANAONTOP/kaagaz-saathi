@@ -130,6 +130,7 @@ whole conversation is tested without a browser:
 | `tests/content.test.mjs` | Every instruction has a gov URL + last-verified date; TODO list is explicit |
 | `tests/spec.test.mjs` | Real browser: home prompt in 4 languages, three choices, correction to helpdesk, unclear + two-failure fallback, microphone off during playback |
 | `tests/browser.test.mjs` | Mobile/desktop layout, accessibility (axe), OCR, save/resume, audio |
+| `tests/offline-voice.test.mjs` | The bundled on-device recognizer hears a real recording, with the network blocked |
 
 ## Content rules
 
@@ -147,6 +148,7 @@ whole conversation is tested without a browser:
 ```sh
 npm test                 # state machine + content + routing (no browser)
 npm run test:browser     # real Chromium; keep the app running on :4177
+npm run test:voice       # on-device recognizer with a fake microphone and the network blocked
 ```
 
 Browser tests need Playwright's Chromium:

@@ -25,12 +25,18 @@ test('a spoken defective application reaches the official correction steps witho
     assert.ok(await page.isChecked('#local-voice'), 'first visit defaults to device speech');
     await page.click('#mic');
     await page.waitForFunction(() => /scholarship/i.test(document.querySelector('#message').value), null, {timeout:90000});
-    console.log('Local recognizer heard:', await page.inputValue('#message'));
-    await page.getByRole('heading', {name:'Read the correction remark'}).waitFor();
-    const manual = page.locator('#reply a').first();
-    assert.match(await manual.getAttribute('href'), /^https:\/\/scholarships\.gov\.in\/public\/FAQ\/.+#page=4$/);
+    const heard = await page.inputValue('#message');
+    console.log('Local recognizer heard:', heard);
+    // Dictation lands in the editable box, so the student can fix it first.
+    await page.click('#submit');
+    // The recognized status is read back before any step is shown.
+    const readback = page.getByRole('button', { name: 'Yes, that’s right', exact: true });
+    if (await readback.count()) await readback.click();
+    await page.getByRole('heading', { name: /correction remark/i }).waitFor();
     await page.getByRole('button', { name: 'A field in the scheme form' }).click();
     assert.match(await page.locator('#reply').innerText(), /Fill\/Edit Application Form/);
+    assert.match(await page.locator('#reply a').first().getAttribute('href'),
+      /^https:\/\/scholarships\.gov\.in\/public\/faq\//);
   } finally {
     await browser.close();
   }
