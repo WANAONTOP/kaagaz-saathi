@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const playwright = process.env.KAAGAZ_PLAYWRIGHT_PATH ?
   pathToFileURL(resolve(process.env.KAAGAZ_PLAYWRIGHT_PATH)).href : 'playwright-core';
 const { chromium } = await import(playwright);
-const address = new URL('round2.html', process.env.KAAGAZ_PREVIEW_URL ?? 'http://127.0.0.1:4177/').href;
+const address = new URL('./', process.env.KAAGAZ_PREVIEW_URL ?? 'http://127.0.0.1:4177/').href;
 const screenshotDir = process.env.KAAGAZ_TEST_OUTPUT ?
   pathToFileURL(resolve(process.env.KAAGAZ_TEST_OUTPUT) + sep) : new URL('../.qa/', import.meta.url);
 const practiceFile = fileURLToPath(new URL('../dist/practice-notice.png', import.meta.url));
@@ -36,12 +36,20 @@ async function session(options, action) {
 }
 
 const click = (page, name, root = page) => root.getByRole('button', { name, exact: true }).click();
+// The safety rule in the UI: name a status, then confirm the read-back.
+async function confirmDefective(page, root = page) {
+  // The example text already names Defective, so it lands on the read-back;
+  // a typed problem statement lands on the three-choice gate instead.
+  const gate = page.getByRole('button', { name: 'Defective', exact: true });
+  if (await gate.count()) await gate.click();
+  await click(page, 'Yes, that’s right', root);
+}
 const waitText = (page, text, root = page) => root.getByText(text, { exact: false }).first().waitFor();
 
 test('desktop and 360px mobile layout, including the long Tamil UI', async () => {
   await session({ viewport: { width: 1440, height: 900 } }, async (page) => {
     await page.goto(address);
-    await page.getByRole('heading', { name: 'Paperwork, in your own words.' }).waitFor();
+    await page.getByRole('heading', { name: 'Where are you stuck?' }).waitFor();
     await page.locator('.examples-list button').last().waitFor();
     await page.screenshot({ path: fileURLToPath(new URL('desktop.png', screenshotDir)), fullPage: true });
     assert.equal(await page.locator('.examples-list button').count(), 3);
@@ -69,6 +77,7 @@ test('automated accessibility checks on home, advice, and saved case dialog', as
     });
     assert.deepEqual(await audit(), []);
     await page.locator('[data-sample="scholarship"]').click();
+    await confirmDefective(page);
     await click(page, 'A field in the scheme form');
     await click(page, 'Save step');
     assert.deepEqual(await audit(), []);
@@ -82,6 +91,7 @@ test('scholarship checklist can save, resume, advance, share, and remove', async
     await page.goto(address);
     await page.locator('[data-sample="scholarship"]').click();
     const reply = page.locator('#reply');
+    await confirmDefective(page, reply);
     await click(page, 'A field in the scheme form', reply);
     await waitText(page, 'Open the form for editing', reply);
     assert.match(await reply.locator('a.source-link').getAttribute('href'), /scholarships\.gov\.in/);
@@ -125,6 +135,9 @@ test('reads a real image locally, routes the extracted text, and rejects malform
     await page.getByText('Photo read. Check the text').waitFor({ timeout: 32_000 });
     assert.match(await page.inputValue('#message'), /course year/i);
     await click(page, 'Get next step');
+    // A notice that names a portal status is read back before any step is shown.
+    const readback = page.getByRole('button', { name: 'Yes, that’s right', exact: true });
+    if (await readback.count()) await readback.click();
     await waitText(page, 'Open the form for editing');
     await waitText(page, 'The remark you shared mentions the course year.');
     await click(page, 'Save step');
@@ -159,7 +172,7 @@ test('can read a printed Tamil test image with the selected script model', async
     await page.getByText('படம் படிக்கப்பட்டது.').waitFor({ timeout: 35_000 });
     assert.match(await page.inputValue('#message'), /உதவித்தொகை|விண்ணப்பம்/u);
     await page.locator('#submit').click();
-    await page.locator('#reply').getByText(/திட்ட விண்ணப்பப் படிவத்தில்|திருத்தக் குறிப்பில்/).waitFor();
+    await page.locator('#reply').getByText(/திட்ட விண்ணப்பப் படிவத்தில்|திருத்தக் குறிப்பில்|தளத்தில் நிலை/).waitFor();
   });
 });
 
@@ -167,6 +180,7 @@ test('a new rejected status overrides a request to repeat the previous correctio
   await session({}, async (page) => {
     await page.goto(address);
     await page.locator('[data-sample="scholarship"]').click();
+    await confirmDefective(page);
     await click(page, 'A field in the scheme form');
     await page.locator('#message').fill('Now it says rejected. What next?');
     await page.locator('#submit').click();
@@ -211,6 +225,7 @@ test('finding a scholarship remark continues the saved case instead of completin
     await page.goto(address);
     const reply = page.locator('#reply');
     await page.locator('[data-sample="scholarship"]').click();
+    await confirmDefective(page, reply);
     await click(page, 'I’m not sure', reply);
     await click(page, 'Save step', reply);
     await click(page, 'I found the remark', reply);
@@ -258,7 +273,8 @@ test('actual prerecorded Hindi audio loads and plays', async () => {
     await page.goto(address);
     await page.locator('#language').selectOption('hi');
     await page.locator('[data-sample="scholarship"]').click();
-    const mp3 = page.waitForResponse((res) => res.url().endsWith('/audio/hi/question-scholarship.mp3') && res.ok());
+    // The Hindi sample names डिफेक्टिव, so the first spoken reply is the read-back.
+    const mp3 = page.waitForResponse((res) => /\/audio\/hi\/(question-scholarshipStatus|confirm-status-defective)\.mp3$/u.test(res.url()) && res.ok());
     await page.locator('[data-listen]').click();
     await mp3;
     await page.waitForFunction(() => document.body.dataset.audioPlayed === 'true');
@@ -288,6 +304,9 @@ test('mic events update the editable transcript and use the selected locale', as
     assert.equal(await page.locator('body').getAttribute('data-recognition-locale'), 'hi-IN');
     assert.match(await page.inputValue('#message'), /छात्रवृत्ति/);
     await page.locator('#submit').click();
+    // The spoken status is read back in Hindi before any correction step.
+    await waitText(page, 'मैंने “Defective” सुना');
+    await click(page, 'हाँ, सही है');
     await waitText(page, 'सुधार की टिप्पणी में क्या बदलने');
     await page.locator('.choices button').first().click();
     await waitText(page, 'सुधार के लिए फ़ॉर्म खोलें');

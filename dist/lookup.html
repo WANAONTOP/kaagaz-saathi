@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kaagaz Saathi helps you understand public-service paperwork and find the next step in your language.">
+  <meta name="theme-color" content="#f2f6f4">
+  <title>Kaagaz Saathi</title>
+  <link rel="icon" href="./mark.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./live.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-copy="skip">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="./" aria-label="Kaagaz Saathi home">
+        <span class="brand-icon" aria-hidden="true"><i></i></span>
+        <span>Kaagaz Saathi</span>
+      </a>
+      <div class="header-actions">
+        <div class="language-control">
+          <span class="icon icon-language" aria-hidden="true"></span>
+          <label for="language" class="sr-only" data-copy="language">Language</label>
+          <select id="language">
+            <option value="en" lang="en">English</option>
+            <option value="hi" lang="hi">हिन्दी</option>
+            <option value="ta" lang="ta">தமிழ்</option>
+            <option value="bn" lang="bn">বাংলা</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell main" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title" data-label="title">Paperwork, in your own words.</h1>
+        <p data-label="intro">Read your own notice or look up information published by a government portal.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-grid"></div>
+        <div class="art-paper art-paper-back"></div>
+        <div class="art-paper art-paper-front">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="art-audio">
+          <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="art-check"><span></span></div>
+      </div>
+    </section>
+
+    <div class="work-grid">
+      <section class="panel composer-panel" aria-labelledby="view-title">
+        <div class="choices live-modes" role="group" aria-label="Paperwork tools">
+          <button type="button" id="lookup-mode" class="button button-secondary" aria-pressed="true" data-label="lookup">Find a public service</button>
+          <button type="button" id="notice-mode" class="button button-secondary" aria-pressed="false" data-label="notice">Read my notice</button>
+        </div>
+        <h2 id="view-title">Find a public service</h2>
+        <p class="side-intro" id="hint"></p>
+        <form id="ask-form" autocomplete="off">
+          <div id="source-control"><label for="source" data-label="category">Official source</label>
+          <select id="source" class="live-select"></select></div>
+          <button type="button" id="mic" class="voice-zone" aria-pressed="false">
+            <span class="mic-button" aria-hidden="true"><span class="icon icon-mic"></span></span>
+            <span class="voice-text"><strong id="mic-label">Tap to speak</strong><span id="mic-state"></span></span>
+          </button>
+          <label class="voice-mode" id="local-option"><input type="checkbox" id="local-voice" checked><span data-label="local">Use on-device Indian English recognition</span></label>
+          <label for="message" id="message-label">Your question or search terms</label>
+          <textarea id="message" maxlength="16000" rows="4"></textarea>
+          <div class="input-actions">
+            <input type="file" id="photo-file" hidden accept="image/png,image/jpeg,image/webp">
+            <button class="button button-secondary" type="button" id="photo" data-label="photo">Read a photo</button>
+            <button type="submit" class="button button-primary" id="submit">Look up</button>
+          </div>
+        </form>
+        <p id="feedback" class="input-feedback" role="status" aria-live="polite"></p>
+      </section>
+      <aside class="side-column live-results">
+        <section class="panel examples-panel" aria-labelledby="result-title">
+          <div class="composer-header"><h2 id="result-title" data-label="results">Results</h2><button id="clear" class="button button-text" type="button" data-label="clear">Clear</button></div>
+          <div id="reply" tabindex="-1"><p class="side-intro" data-label="searchHint"></p></div>
+          <button id="listen" type="button" class="button button-secondary" hidden data-label="listen">Listen to result</button>
+        </section>
+        <p class="source-note" data-label="privacy"></p>
+      </aside>
+    </div>
+    <noscript>Please enable JavaScript for voice, photo reading and live lookups. You can also visit <a href="https://www.india.gov.in/services">India.gov.in services</a>.</noscript>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>Kaagaz Saathi</span><a href="./">Back to the voice assistant</a></div></footer>
+</body>
+</html>

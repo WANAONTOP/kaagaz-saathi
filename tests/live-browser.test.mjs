@@ -7,7 +7,7 @@ const { chromium } = await import(
     ? pathToFileURL(resolve(process.env.KAAGAZ_PLAYWRIGHT_PATH)).href
     : 'playwright-core'
 );
-const url = process.env.KAAGAZ_PREVIEW_URL ?? 'http://127.0.0.1:4177/';
+const url = new URL('lookup.html', process.env.KAAGAZ_PREVIEW_URL ?? 'http://127.0.0.1:4177/').href;
 
 test('a blocked microphone preserves typed text, allows retry and distinguishes silence', async () => {
   const browser = await chromium.launch();

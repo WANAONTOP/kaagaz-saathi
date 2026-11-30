@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { caseDetails, guides, handoffs, prompts } from '../dist/catalog.mjs';
@@ -7,7 +7,7 @@ import { localize } from '../dist/copy.mjs';
 import { questions } from '../dist/guidance.mjs';
 import { confirmationSummaries } from '../dist/voice.mjs';
 
-const cliModule = process.argv[2];
+const cliModule = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
 const importUrl = cliModule
   ? pathToFileURL(resolve(cliModule)).href
   : '@echogarden/espeak-ng-emscripten';
@@ -22,7 +22,10 @@ const voices = {
   bn: ['Bengali', 'bn']
 };
 
+const onlyMissing = process.argv.includes('--missing');
+
 function encode(text, destination) {
+  if (onlyMissing && existsSync(destination)) return;
   const frames = [];
   engine.synthesize(text, (samples) => {
     if (samples.length) frames.push(Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength));
@@ -44,7 +47,15 @@ for (const [locale, voice] of Object.entries(voices)) {
     complete: localize('doneText', locale),
     deadline: localize('deadline', locale)
   };
-  for (const key of ['voiceIntro', 'voiceRetry', 'voiceYesNo', 'voiceStepHint', 'followUp']) clips[key] = localize(key, locale);
+  for (const key of ['voiceIntro', 'voiceRetry', 'voiceYesNo', 'voiceStepHint', 'followUp',
+    'unclearFallback', 'stuckPrompt']) clips[key] = localize(key, locale);
+  clips.unclear = localize('unclearFallback', locale);
+  for (const status of ['defective', 'rejected', 'unknown']) {
+    const shown = status === 'unknown' ? prompts.scholarshipStatus.choices.unknown[locale]
+      : status.charAt(0).toUpperCase() + status.slice(1);
+    clips['confirm-status-' + status] = localize('confirmStatus', locale, { status: shown }) + ' ' +
+      localize('confirmStatusHint', locale);
+  }
   for (const [key, summary] of Object.entries(confirmationSummaries(locale))) {
     clips['confirm-' + key] = localize('confirmVoice', locale, { summary });
   }

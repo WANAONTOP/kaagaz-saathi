@@ -391,7 +391,27 @@ textarea::placeholder { color: #526860; opacity: 1; }
 .reply p { margin-top: .35rem; color: var(--muted); }
 .reply .case-detail { margin-top: .65rem; font-size: .94rem; color: var(--brand-strong); }
 .reply .result-actions { margin-top: .7rem; }
+.kicker {
+  margin: 0 0 .35rem;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.header-link {
+  padding: .5rem .7rem;
+  border: 1px solid #c9dcd2;
+  border-radius: .65rem;
+  font-size: .92rem;
+  font-weight: 650;
+  color: var(--brand-strong);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.header-link:hover { background: #e7f3ec; }
 .choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .72rem; }
+.choices .button { min-height: 3.1rem; min-width: 8.5rem; font-size: 1.05rem; font-weight: 700; }
 .choices .button { text-align: left; }
 .next-card {
   margin-top: .75rem;
@@ -521,6 +541,12 @@ dialog::backdrop { background: #18362c70; }
   .voice-text span { font-size: .9rem; }
   .example-item { min-height: 3.7rem; }
   .footer-inner { font-size: .86rem; }
+}
+@media (max-width: 34rem) {
+  /* The header keeps only the language and saved controls on a phone; the
+     directory link moves to the footer. */
+  .header-link { display: none; }
+  .header-actions { gap: .4rem; }
 }
 @media (max-width: 22rem) {
   .hero { grid-template-columns: 1fr; }

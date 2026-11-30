@@ -1,6 +1,6 @@
 import { caseDetails, chooseText, guides, handoffs, language, prompts, services, sources } from './catalog.mjs';
 import { localize } from './copy.mjs';
-import { confirmationAnswer, differentScholarshipStatus, guideFor, mentionsUnsupportedService, questions, readCommand, readDetail, resolveService } from './guidance.mjs';
+import { confirmationAnswer, confirmTransition, differentScholarshipStatus, guideFor, mentionsUnsupportedService, questions, readCommand, readDetail, resolveService } from './guidance.mjs';
 import { redactNumbers } from './privacy.mjs';
 import { confirmationSummaries, spokenChoice } from './voice.mjs';
 import { isSupportedPhoto, readPhoto } from './photo.mjs';
@@ -32,7 +32,11 @@ const state = {
   sound: null,
   soundTimer: null,
   photoJob: null,
-  feedback: null
+  feedback: null,
+  pendingStatus: null,
+  pendingRemark: '',
+  card: null,
+  attempts: 0
 };
 
 function preferredLanguage() {
@@ -70,6 +74,11 @@ function button(label, action, variant = 'secondary', glyph) {
   node.addEventListener('click', action);
   return node;
 }
+
+// The portal spells these words in English, so the read-back keeps them in English
+// even when the rest of the sentence is in Hindi, Tamil or Bengali.
+const portalWord = (status) => (status === 'defective' ? 'Defective'
+  : status === 'rejected' ? 'Rejected' : value(prompts.scholarshipStatus.choices.unknown));
 
 function showFeedback(key, error = false) {
   state.feedback = key ? { key, error } : null;
@@ -206,6 +215,7 @@ function listenAgain() {
 }
 
 function startListening() {
+  if (state.sound) return;
   const Recognizer = recognitionEngine();
   let listener;
   try {
@@ -278,6 +288,10 @@ function currentQuestion(input) {
 }
 
 function receiveVoiceTurn(text) {
+  if (state.card?.kind === 'confirm') {
+    handleInput(text);
+    return;
+  }
   if (state.pendingVoice) {
     const confirmation = confirmationAnswer(text);
     if (!confirmation) {
@@ -411,8 +425,17 @@ function speak(text, clip, after) {
 }
 
 function speakReply() {
-  const result = state.reply;
+  const result = state.card ?? state.reply;
   if (!result) return;
+  if (result.kind === 'confirm') {
+    speak(word('confirmStatus', { status: portalWord(result.status) }) + ' ' + word('confirmStatusHint'),
+      'confirm-status-' + result.status, listenAgain);
+    return;
+  }
+  if (result.kind === 'unclear') {
+    speak(word(result.attempt >= 2 ? 'unclearFallback' : 'unclearWord', { word: result.word ?? '?' }), 'unclear', listenAgain);
+    return;
+  }
   if (result.kind === 'question') {
     const prompt = prompts[result.question];
     speak(value(prompt.text) + ' ' + questions[result.question].map((id) => value(prompt.choices[id])).join('. '),
@@ -453,12 +476,49 @@ function progress(plan) {
 }
 
 function renderReply() {
-  const result = state.reply;
+  const result = state.card ?? state.reply;
   ui.reply.hidden = !result;
   get('new-case').hidden = !result;
   ui.reply.replaceChildren();
   if (!result) return;
   const header = element('div', '', 'reply-header');
+  if (result.kind === 'confirm') {
+    header.append(element('h3', word('confirmStatus', { status: portalWord(result.status) })), speakerButton());
+    ui.reply.append(header, element('p', word('confirmStatusHint')));
+    const options = element('div', '', 'choices');
+    options.append(button(word('yesConfirm'), () => { endConversationVoice(); handleInput('haan'); }, 'primary', 'check'));
+    options.append(button(word('noRejected'), () => { endConversationVoice(); handleInput('nahi, rejected'); }));
+    options.append(button(word('noOtherStatus'), () => { endConversationVoice(); handleInput('nahi'); }, 'text'));
+    ui.reply.append(options);
+    return;
+  }
+  if (result.kind === 'unclear') {
+    header.append(element('h3', word('unclearWord', { word: result.word ?? '?' })), speakerButton());
+    ui.reply.append(header);
+    const prior = state.reply;
+    if (result.attempt >= 2) {
+      ui.reply.append(element('p', word('unclearFallback')));
+    }
+    if (prior?.kind === 'question') {
+      ui.reply.append(element('p', value(prompts[prior.question].text), 'next-label'));
+      const options = element('div', '', 'choices');
+      for (const choice of questions[prior.question]) {
+        options.append(button(value(prompts[prior.question].choices[choice]), () => {
+          endConversationVoice();
+          handleInput('', choice);
+        }));
+      }
+      ui.reply.append(options);
+    }
+    if (result.attempt >= 2) {
+      const actions = element('div', '', 'result-actions');
+      actions.append(button(word('typeInstead'), () => ui.message.focus(), 'primary'));
+      actions.append(button(word('showNotice'), () => { endConversationVoice(); ui.file.click(); }));
+      actions.append(button(word('sample'), openSample, 'text'));
+      ui.reply.append(actions);
+    }
+    return;
+  }
   if (result.kind === 'question') {
     const prompt = prompts[result.question];
     header.append(element('h3', value(prompt.text)), speakerButton());
@@ -540,11 +600,31 @@ function revealReply() {
 }
 
 function applyResult(result, input) {
+  if (result.kind === 'confirm') {
+    state.card = result;
+    state.pendingStatus = result.status;
+    state.pendingRemark = input ?? '';
+    state.attempts = 0;
+    state.plan = null;
+    revealReply();
+    return;
+  }
+  if (result.kind === 'unclear') {
+    state.card = result;
+    state.attempts = result.attempt;
+    revealReply();
+    return;
+  }
+  const remark = state.pendingRemark || input;
+  state.card = null;
+  state.pendingStatus = null;
+  state.pendingRemark = '';
+  state.attempts = 0;
   const old = state.plan;
   state.reply = result;
   state.plan = null;
   if (result.kind === 'plan') {
-    const detail = readDetail(input, result.id);
+    const detail = readDetail(remark, result.id);
     if (old?.guideId === result.id) {
       state.plan = old;
       if (detail && detail !== old.detail) {
@@ -568,6 +648,10 @@ function clearConversation() {
   state.autoRead = false;
   state.plan = null;
   state.reply = null;
+  state.card = null;
+  state.pendingStatus = null;
+  state.pendingRemark = '';
+  state.attempts = 0;
   ui.message.value = '';
   showFeedback(null);
   syncInput();
@@ -578,6 +662,9 @@ function inputAction(input, answer) {
   if (answer || mentionsUnsupportedService(input)) return null;
   if (currentQuestion(input)?.question === 'scholarship' && differentScholarshipStatus(input)) return null;
   const command = readCommand(input);
+  // At the status gate every word of the answer matters: "phir se defektiv"
+  // is an answer we could not place, not a request to repeat the prompt.
+  if (command === 'repeat' && state.reply?.question === 'scholarshipStatus') return null;
   if (command === 'resume' || command === 'deadline') return command;
   const topic = resolveService(input);
   if (state.reply?.kind === 'plan' && (!topic || topic === guides[state.plan.guideId].topic)) {
@@ -593,11 +680,16 @@ function handleInput(input, answer) {
   stopSound();
   showFeedback(null);
   if (!input && !answer) {
-    showFeedback('enter', true);
-    ui.message.focus();
+    showFeedback(state.pendingStatus ? 'confirmStatusHint' : 'enter', true);
+    if (!state.pendingStatus) ui.message.focus();
     return;
   }
   ui.message.value = '';
+  if (state.pendingStatus) {
+    const remark = state.pendingRemark;
+    applyResult(confirmTransition(state.pendingStatus, input ?? '', state.attempts, remark), input ?? '');
+    return;
+  }
   const command = inputAction(input, answer);
   if (command === 'resume') {
     openSaved(true);
@@ -624,7 +716,7 @@ function handleInput(input, answer) {
     return;
   }
   const previous = currentQuestion(input);
-  applyResult(guideFor(input, { previous, answer }), input);
+  applyResult(guideFor(input, { previous, answer, attempts: state.attempts }), input);
 }
 
 function persistPlan(id) {

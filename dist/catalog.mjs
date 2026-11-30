@@ -103,6 +103,15 @@ export const prompts = {
       'இது எந்த அரசுச் சேவை பற்றியது?', 'এটি কোন সরকারি পরিষেবা নিয়ে?'),
     choices: Object.fromEntries(Object.entries(services).map(([id, service]) => [id, service.title]))
   },
+  scholarshipStatus: {
+    text: words('What does the portal status say?', 'पोर्टल पर स्थिति क्या लिखी है?',
+      'தளத்தில் நிலை என்ன என்று எழுதியிருக்கிறது?', 'পোর্টালে অবস্থা কী লেখা আছে?'),
+    choices: {
+      defective: words('Defective', 'डिफेक्टिव (Defective)', 'Defective', 'Defective'),
+      rejected: words('Rejected', 'रिजेक्टेड (Rejected)', 'Rejected', 'Rejected'),
+      unknown: words('I’m not sure', 'मुझे पता नहीं', 'எனக்குத் தெரியவில்லை', 'আমি নিশ্চিত নই')
+    }
+  },
   scholarship: {
     text: words('What does the correction remark ask you to change?', 'सुधार की टिप्पणी में क्या बदलने को कहा गया है?',
       'திருத்தக் குறிப்பில் எதை மாற்றச் சொல்லியிருக்கிறது?', 'সংশোধনের মন্তব্যে কী বদলাতে বলা হয়েছে?'),

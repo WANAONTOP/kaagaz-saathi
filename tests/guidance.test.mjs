@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { confirmationAnswer } from '../dist/guidance.mjs';
+import { confirmationAnswer, confirmTransition } from '../dist/guidance.mjs';
 import { redactNumbers } from '../dist/privacy.mjs';
 import { confirmationSummaries, spokenChoice } from '../dist/voice.mjs';
 import { guides, handoffs, language, prompts, services, sources } from '../dist/catalog.mjs';
@@ -17,7 +17,7 @@ const routingCases = JSON.parse(readFileSync(new URL('./routing-cases.json', imp
 for (const [phrase, expected, prior] of routingCases) {
   test('routing fixture · ' + phrase, () => {
     const result = guideFor(phrase, { previous: prior ? guideFor(prior) : null });
-    assert.equal(result.kind + ':' + (result.id ?? result.reason ?? result.question), expected);
+    assert.equal(result.kind + ':' + (result.id ?? result.reason ?? result.status ?? result.question), expected);
   });
 }
 
@@ -56,7 +56,10 @@ test('each demo language can start each service without typing an official name'
   for (const [topic, info] of Object.entries(services)) {
     for (const locale of Object.keys(language)) {
       assert.equal(resolveService(info.sample[locale]), topic, locale + ' ' + topic);
-      assert.equal(guideFor(info.sample[locale]).question, topic, locale + ' ' + topic);
+      const opened = guideFor(info.sample[locale]);
+      assert.ok(opened.question === topic || opened.kind === 'confirm' ||
+        (topic === 'scholarship' && opened.question === 'scholarshipStatus'),
+        locale + ' ' + topic + ' opened ' + opened.kind + ':' + opened.question);
     }
   }
 });
@@ -79,15 +82,18 @@ test('every question and action has localized content and an official link', () 
 });
 
 test('scholarship correction gives different paths for scheme, basic, and other statuses', () => {
-  const ask = guideFor('NSP scholarship defective');
+  // Defective is read back first; only a confirmed status opens the remark question.
+  assert.equal(guideFor('NSP scholarship defective').status, 'defective');
+  const ask = confirmTransition('defective', 'haan');
   assert.equal(ask.question, 'scholarship');
   for (const [choice, expected] of [
     ['scheme', 'scholarship-scheme'], ['basic', 'scholarship-basic'], ['unknown', 'scholarship-remark']
   ]) assert.equal(guideFor('', { previous: ask, answer: choice }).id, expected);
   assert.equal(guideFor('', { previous: ask, answer: 'other' }).sourceId, 'nsphelp');
   assert.equal(guideFor('My NSP scholarship is rejected').kind, 'support');
-  assert.equal(guideFor('My scholarship is defective for basic information and scheme-related changes').kind, 'question');
+  assert.equal(guideFor('My scholarship is defective for basic information and scheme-related changes').kind, 'confirm');
   assert.equal(guideFor('Remark: correct course year in the scheme section', { previous: ask }).id, 'scholarship-scheme');
+  assert.equal(guideFor('My scholarship is defective').kind, 'confirm');
 });
 
 test('pension requires jurisdiction and preserves a payment-status question across clarification', () => {

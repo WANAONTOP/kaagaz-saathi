@@ -118,6 +118,74 @@ function matches(text, entries) {
 
 const isOtherState = (text) => matches(text, otherStates);
 
+// Portal words stay in English on the National Scholarship Portal even when the
+// student explains the problem in Hindi, Tamil or Bengali, so the vocabulary
+// below mixes scripts and transliterations on purpose.
+const statusTerms = {
+  defective: ['defective', 'defect', 'defected', 'defective status', 'डिफेक्टिव', 'डिफ़ेक्टिव', 'डिफेक्टीव',
+    'दोषपूर्ण', 'குறைபாடு', 'குறை', 'त्रुटिपूर्ण', 'ডিফেক্টিভ', 'ডিফেকটিভ', 'ত্রুটিপূর্ণ'],
+  rejected: ['rejected', 'reject', 'rejection', 'रिजेक्ट', 'रिजेक्टेड', 'अस्वीकृत', 'नामंजूर',
+    'நிராகரிப்பு', 'நிராகரிக்கப்பட்டது', 'পுறக்கணிப்பு', 'বাতিল', 'রিজেক্ট', 'প্রত্যাখ্যাত']
+};
+
+export function statusFromText(input) {
+  const text = normalized(input);
+  const defective = matches(text, statusTerms.defective);
+  const rejected = matches(text, statusTerms.rejected);
+  // Naming both shows the student is unsure which one the portal shows.
+  if (defective && rejected) return 'unknown';
+  if (defective) return 'defective';
+  if (rejected) return 'rejected';
+  return null;
+}
+
+// Words a student is likely to answer with here. A token one or two letters
+// away from one of them is the single word we ask about again.
+const repairableTerms = [...statusTerms.defective, ...statusTerms.rejected,
+  'scheme', 'basic', 'course', 'year', 'form', 'स्कीम', 'कोर्स', 'फॉर्म',
+  'yes', 'no', 'haan', 'nahi', 'हाँ', 'नहीं', 'ஆம்', 'இல்லை', 'হ্যাঁ', 'না'];
+
+const stopWords = new Set(['the', 'and', 'for', 'with', 'this', 'that', 'what', 'says', 'said',
+  'mera', 'meri', 'mere', 'hai', 'hain', 'mein', 'main', 'par', 'kya', 'kar', 'koi', 'aur',
+  'नहीं', 'है', 'हैं', 'में', 'पर', 'क्या', 'कर', 'मेरा', 'मेरी',
+  'என்று', 'உள்ளது', 'আছে', 'কি', 'কী', 'এটা', 'এটি',
+  'rahe', 'raha', 'rahi', 'kuch', 'batao', 'bolo', 'samajh', 'aaya', 'suna', 'phir', 'abhi']);
+
+function distance(a, b) {
+  const rows = Array.from({ length: b.length + 1 }, (_, index) => [index]);
+  for (let column = 1; column <= a.length; column += 1) rows[0][column] = column;
+  for (let row = 1; row <= b.length; row += 1) {
+    for (let column = 1; column <= a.length; column += 1) {
+      const cost = a[column - 1] === b[row - 1] ? 0 : 1;
+      rows[row][column] = Math.min(rows[row - 1][column] + 1, rows[row][column - 1] + 1,
+        rows[row - 1][column - 1] + cost);
+    }
+  }
+  return rows[b.length][a.length];
+}
+
+// Ask about the single word we could not place, so the student keeps their
+// place in the conversation instead of starting over.
+export function unclearWord(input) {
+  const tokens = normalized(input).split(' ')
+    .filter((token) => token.length >= 3 && !/^\p{Nd}+$/u.test(token) && !stopWords.has(token));
+  if (!tokens.length) return null;
+  let best = null;
+  for (const term of repairableTerms) {
+    for (const token of tokens) {
+      if (token === term) continue;
+      const gap = distance(term, token);
+      if (gap >= 1 && gap <= 2 && (!best || gap < best.gap || (gap === best.gap && token.length > best.word.length))) {
+        best = { word: token, gap };
+      }
+    }
+  }
+  if (best) return best.word;
+  const longest = tokens.reduce((kept, token) => (token.length > kept.length ? token : kept), '');
+  return longest.length >= 4 ? longest : null;
+}
+
+
 export function resolveService(input) {
   const text = normalized(input);
   const found = Object.keys(topics).filter((topic) => matches(text, topics[topic]));
@@ -126,6 +194,7 @@ export function resolveService(input) {
 
 export const questions = Object.freeze({
   service: ['scholarship', 'pension', 'ration'],
+  scholarshipStatus: ['defective', 'rejected', 'unknown'],
   scholarship: ['scheme', 'basic', 'unknown', 'other'],
   pension: ['bihar', 'other', 'unknown'],
   ration: ['yes', 'unknown', 'no']
@@ -151,28 +220,52 @@ export function differentScholarshipStatus(input) {
     'not received', 'पैसा नहीं आया', 'रिजेक्ट', 'अस्वीकृत', 'நிராகரிக்கப்பட்டது', 'বাতিল']);
 }
 
-function scholarshipRoute(text, answer) {
+const unreadable = (text, attempts = 0) => ({ kind: 'unclear', word: unclearWord(text), attempt: attempts + 1 });
+
+// The safety rule: a status is never acted on before the student confirms it.
+function statusRoute(status) {
+  if (status === 'defective') return { kind: 'confirm', status: 'defective' };
+  // A rejection is decided by the issuer, not by this checklist, so an explicit
+  // "rejected" and an unsure answer both end at the official helpdesk.
+  return support('scholarshipStatus', 'nsphelp');
+}
+
+function scholarshipRoute(text, answer, stage = 'start', attempts = 0) {
+  if (stage === 'status') {
+    const status = answer && questions.scholarshipStatus.includes(answer) ? answer : statusFromText(text);
+    if (status) return statusRoute(status);
+    if (matches(text, unknownTerms)) return statusRoute('unknown');
+    if (!text) return question('scholarshipStatus');
+    return unreadable(text, attempts);
+  }
   if (answer) {
     const routes = { scheme: 'scholarship-scheme', basic: 'scholarship-basic', unknown: 'scholarship-remark' };
     return answer === 'other' ? support('scholarshipStatus', 'nsphelp') : plan(routes[answer]);
   }
-  const basic = matches(text, [
-    'basic information', 'basic details', 'basic info', 'बेसिक जानकारी', 'मूल जानकारी',
-    'அடிப்படை தகவல்', 'অ্যাপ্লিকেশনের মৌলিক তথ্য', 'মৌলিক তথ্য'
-  ]);
-  const scheme = matches(text, [
-    'scheme specific', 'scheme related', 'scheme field', 'scheme section', 'scheme form',
-    'योजना वाले भाग', 'योजना से जुड़ी', 'स्कीम वाले भाग', 'திட்டம் சார்ந்த',
-    'திட்ட விவரம்', 'স্কিমের ঘর', 'প্রকল্প সংক্রান্ত', 'স্কিমের তথ্য'
-  ]);
-  if (differentScholarshipStatus(text)) {
-    return support('scholarshipStatus', 'nsphelp');
+  if (stage === 'remark') {
+    // "No, it is rejected" inside the remark question still belongs to the helpdesk.
+    if (matches(text, statusTerms.rejected)) return support('scholarshipStatus', 'nsphelp');
+    const basic = matches(text, [
+      'basic information', 'basic details', 'basic info', 'बेसिक जानकारी', 'मूल जानकारी',
+      'அடிப்படை தகவல்', 'অ্যাপ্লিকেশনের মৌলিক তথ্য', 'মৌলিক তথ্য'
+    ]);
+    const scheme = matches(text, [
+      'scheme specific', 'scheme related', 'scheme field', 'scheme section', 'scheme form',
+      'योजना वाले भाग', 'योजना से जुड़ी', 'स्कीम वाले भाग', 'திட்டம் சார்ந்த',
+      'திட்ட விவரம்', 'স্কিমের ঘর', 'প্রকল্প সংক্রান্ত', 'স্কিমের তথ্য'
+    ]);
+    if (basic && scheme) return question('scholarship');
+    if (basic && !matches(text, ['not basic information', 'not basic info', 'बेसिक नहीं', 'মৌলিক তথ্য নয়'])) return plan('scholarship-basic');
+    if (scheme && !matches(text, ['not scheme related', 'not scheme specific', 'स्कीम वाला नहीं'])) return plan('scholarship-scheme');
+    if (matches(text, unknownTerms)) return plan('scholarship-remark');
+    if (!text) return question('scholarship');
+    return unreadable(text, attempts);
   }
-  if (basic && scheme) return question('scholarship');
-  if (basic && !matches(text, ['not basic information', 'not basic info', 'बेसिक नहीं', 'মৌলিক তথ্য নয়'])) return plan('scholarship-basic');
-  if (scheme && !matches(text, ['not scheme related', 'not scheme specific', 'स्कीम वाला नहीं'])) return plan('scholarship-scheme');
-  if (matches(text, unknownTerms)) return plan('scholarship-remark');
-  return question('scholarship');
+  // A first description of the problem opens the status gate.
+  const stated = statusFromText(text);
+  if (stated) return statusRoute(stated);
+  if (differentScholarshipStatus(text)) return support('scholarshipStatus', 'nsphelp');
+  return question('scholarshipStatus');
 }
 
 function pensionRoute(text, answer, context) {
@@ -191,6 +284,10 @@ function pensionRoute(text, answer, context) {
 
 function rationRoute(text, answer) {
   if (answer === 'yes') return plan('ration-existing');
+  // Answering the gate out loud ("haan, card hai") is the same as tapping Yes.
+  if (matches(text, ['yes', 'haan', 'han', 'ha', 'हाँ', 'हां', 'ஆம்', 'ஆமாம்', 'হ্যাঁ']) && !matches(text, noCard)) {
+    return plan('ration-existing');
+  }
   if (answer === 'no' || answer === 'unknown') return plan('ration-check');
   const hasMobilityContext = matches(text, [
     'moved', 'work in', 'another state', 'new city', 'portability', 'onorc',
@@ -204,14 +301,19 @@ function rationRoute(text, answer) {
   return question('ration');
 }
 
-export function guideFor(input, { previous, answer } = {}) {
+export function guideFor(input, { previous, answer, attempts = 0 } = {}) {
   const text = normalized(input);
   if (answer && !questions[previous?.question]?.includes(answer)) return question('service');
   if (!answer && mentionsUnsupportedService(text)) return question('service');
   const topic = answer && previous.question === 'service' ? answer : resolveService(input);
   if (topic === 'ambiguous') return question('service');
-  const selected = topic ?? previous?.question;
-  if (selected === 'scholarship') return scholarshipRoute(text, answer === selected ? undefined : answer);
+  const prior = previous?.question;
+  const selected = topic ?? (prior === 'scholarshipStatus' || prior === 'scholarship' ? 'scholarship' : prior);
+  if (selected === 'scholarship') {
+    const stage = previous?.question === 'scholarship' ? 'remark'
+      : (previous?.question === 'scholarshipStatus' ? 'status' : 'start');
+    return scholarshipRoute(text, answer === selected ? undefined : answer, stage, attempts);
+  }
   if (selected === 'pension') {
     const context = previous?.question === selected ? previous.context ?? {} : {};
     if (text === 'bihar' || text === 'बिहार' || text === 'பீகார்' || text === 'বিহার') return pensionRoute(text, 'bihar', context);
@@ -225,6 +327,27 @@ export function guideFor(input, { previous, answer } = {}) {
     return rationRoute(text, (answer === selected ? undefined : answer) ?? simpleAnswer);
   }
   return question('service');
+}
+
+// The safety rule as one function: read the status back and wait for the
+// student's answer, including a spoken correction such as "nahi, rejected".
+export function confirmTransition(status, input, attempts = 0, remarkText = '') {
+  const text = normalized(input);
+  const correction = statusFromText(text);
+  if (correction && correction !== status) return statusRoute(correction);
+  const answer = confirmationAnswer(text);
+  if (answer === 'yes' || correction === status) {
+    // If the same message already carried the remark, keep the student moving
+    // instead of asking for it a second time.
+    if (remarkText) {
+      const routed = scholarshipRoute(normalized(remarkText), undefined, 'remark', attempts);
+      if (routed.kind === 'plan') return routed;
+    }
+    return question('scholarship');
+  }
+  if (answer === 'no') return question('scholarshipStatus');
+  if (!text) return { kind: 'confirm', status };
+  return unreadable(text, attempts);
 }
 
 // A new document can mention the same fields as the case that was just open.
