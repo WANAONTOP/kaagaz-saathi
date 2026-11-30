@@ -45,3 +45,11 @@ Working log for the Build for Bharat Round 2 build. Newest first.
 2. Replace the three TODO source notes with human-confirmed wording.
 3. If there is time: `opena11y`/voice testing on a real Android Chrome, and the
    Basic Information branch.
+
+### Session 1 addendum
+- Spoken prompt now plays before the privacy reminder when a voice session starts,
+  so the microphone opens only after both lines.
+- Docker: a static daemon (27.3.1) was installed and did start, but containers
+  cannot be created here (`/sys/fs/cgroup` is read-only). Real `docker compose up`
+  stays with CI; see docs/VERIFICATION.md.
+- Live preview of this build is running on port 3000 under pm2 (`kaagaz-saathi`).
