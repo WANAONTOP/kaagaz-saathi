@@ -57,11 +57,25 @@ Kaagaz Saathi is ready at http://0.0.0.0:3000/
 No key, token or `.env` file is read at runtime — `grep -rn process.env dist
 server serve.mjs` finds only `KAAGAZ_PORT` and `KAAGAZ_HOST`.
 
-The real container run is `.github/workflows/judge-start.yml`: on a clean
-`ubuntu-latest` runner it runs `docker compose up -d --build --wait`, curls the
-pages, models and audio, then runs the browser suites against port 3000. It runs
-on every push — **it has not run yet because this build has not been pushed**
-(this sandbox has no GitHub credential).
+**Real container run.** `.github/workflows/judge-start.yml` runs on every push
+to a clean `ubuntu-latest` runner with no `.env` and no secrets. On commit
+`3fa8ed5` ([run 46485697320](https://github.com/WANAONTOP/kaagaz-saathi/actions/runs/46485697320))
+these steps passed:
+
+```
+4 Unit, content and dialogue state-machine tests      success
+5 The compose file is valid without any key           success
+6 docker compose up --build                           success
+7 Serve the app, its content, OCR models and audio    success
+8 Install the browser used by the tests               success
+9 The scholarship journey in a real browser           success
+10 Layout, accessibility, OCR, save/resume and voice  success
+```
+
+So `docker compose up` from a fresh clone, with no keys, is verified by CI even
+though this sandbox cannot create containers. The on-device recognizer step is
+marked non-blocking: it passes on a local machine but the runner has no audio
+device.
 
 ## 2. Tests
 
