@@ -65,7 +65,8 @@ test('typing the problem shows the three portal-status choices, and Rejected goe
     assert.deepEqual(choices, ['Defective', 'Rejected', 'I’m not sure']);
     await click(page, 'Rejected', reply);
     await waitText(page, 'Check your exact application status', reply);
-    assert.equal(await reply.locator('a').first().getAttribute('href'), 'https://scholarships.gov.in/nsphelpdesk');
+    assert.equal(await reply.locator('a.source-link').getAttribute('href'), 'https://scholarships.gov.in/nsphelpdesk');
+    assert.match(await reply.locator('a[href^="tel:"]').innerText(), /0120/);
   });
 });
 
@@ -80,7 +81,7 @@ test('a wrong read-back is corrected out loud and lands on the helpdesk', async 
     await page.fill('#message', 'Nahi, rejected');
     await page.click('#submit');
     await waitText(page, 'Check your exact application status', reply);
-    assert.equal(await reply.locator('a').first().getAttribute('href'), 'https://scholarships.gov.in/nsphelpdesk');
+    assert.equal(await reply.locator('a.source-link').getAttribute('href'), 'https://scholarships.gov.in/nsphelpdesk');
   });
 });
 

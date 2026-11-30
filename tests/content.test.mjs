@@ -28,11 +28,13 @@ test('every instruction carries an official government URL and a verification st
   }
 });
 
-test('the TODO list the team still has to check by hand is small and explicit', () => {
-  const open = Object.entries(curated.sources)
-    .filter(([, source]) => source.todo)
-    .map(([id]) => id)
-    .sort();
-  assert.deepEqual(open, ['bihar', 'nsp', 'onorc']);
-  for (const id of open) assert.ok(sources[id].note.length > 20, id);
+test('every source records what was confirmed, and no link is presented as verified without a note', () => {
+  for (const [id, source] of Object.entries(curated.sources)) {
+    assert.ok(source.note && source.note.length > 20, id + ' says what was confirmed');
+    if (source.todo) assert.match(source.note, /confirm|check/i, id + ' says what is still open');
+  }
+  // Sources were confirmed against the live pages on 2026-11-30; anything a
+  // human still has to check comes back as a TODO instead of a silent guess.
+  const open = Object.entries(curated.sources).filter(([, source]) => source.todo).map(([id]) => id);
+  assert.deepEqual(open, []);
 });

@@ -550,6 +550,13 @@ function renderReply() {
     header.append(element('h3', value(handoff.title)), speakerButton());
     const detail = element('div', '', 'next-card');
     detail.append(element('p', value(handoff.detail)));
+    if (handoff.contact) {
+      const reach = element('p', '', 'handoff-contact');
+      const phone = element('a', handoff.contact.split(' · ')[0]);
+      phone.href = 'tel:' + handoff.contact.split(' · ')[0].replace(/\s/gu, '');
+      reach.append(phone, document.createTextNode(' · ' + handoff.contact.split(' · ')[1]));
+      detail.append(reach);
+    }
     addSource(detail, result.sourceId);
     ui.reply.append(header, detail);
     return;

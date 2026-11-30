@@ -185,7 +185,7 @@ test('a new rejected status overrides a request to repeat the previous correctio
     await page.locator('#message').fill('Now it says rejected. What next?');
     await page.locator('#submit').click();
     await waitText(page, 'Check your exact application status', page.locator('#reply'));
-    assert.equal(await page.locator('#reply a').getAttribute('href'), 'https://scholarships.gov.in/nsphelpdesk');
+    assert.equal(await page.locator('#reply a.source-link').getAttribute('href'), 'https://scholarships.gov.in/nsphelpdesk');
   });
 });
 

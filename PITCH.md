@@ -1,118 +1,113 @@
 # Kaagaz Saathi — pitch deck content
 
-Build for Bharat, Round 2 · Theme: public infrastructure and civic services ·
-Demo: the scholarship correction flow.
+Build for Bharat, Round 2 · Demo: the scholarship correction flow.
+Every claim here is about what the demo actually does; the two figures a judge
+might expect (how many students are affected, how much time it saves) are marked
+**verify before publishing**, because we have not measured them.
 
 ---
 
-## Slide 1 · The sentence that decides a year
+## Slide 1 · The problem — a status is not a next step
 
-> “Application Status: **Defective**.”
+A student sees **“Defective”** on a scholarship application and does not know whether
+to fix something or call someone. A worker who moved states wants to know whether
+their existing ration card still works. An older adult preparing pension papers
+needs instructions for their state, not a generic checklist.
 
-One English word on a government portal decides whether a student gets a
-scholarship this year. The portal assumes the reader knows that *Defective* means
-“you may fix it and resubmit”, that *Rejected* means “go to the helpdesk”, and
-which of the two their application shows. Most first-generation students opening
-that page do not — and the wrong next step can cost them the cycle.
+**Kaagaz Saathi helps people understand what their paperwork says and take one
+next step, with the official source in view.**
 
-**Kaagaz Saathi reads the paperwork with them, confirms what it understood, and
-gives one next step in their language, with the official source.**
+(*How widespread this is: verify before publishing — we have not measured it.*)
 
-(*Any statistic about how many students this affects needs a source before it
-goes on the slide — we have not measured it ourselves, so the deck states the
-situation, not a number.*)
+## Slide 2 · Who it is for — three paperwork moments
 
-## Slide 2 · Who we built it for
+- **Students reading scholarship notices** start from the status they see, not
+  what the app guesses.
+- **Workers using a ration card after moving states** are asked whether they
+  already hold an NFSA card before any portability guidance.
+- **Older adults preparing pension papers** are asked which state they are
+  applying in first; the demo covers Bihar specifically.
 
-| Person | Moment | What they need |
-| --- | --- | --- |
-| Student, 19, first in the family to apply | Portal says *Defective* | Know what the remark means, and which screen to open |
-| Worker who moved states | Ration card from home state | Know whether their NFSA card works where they now live |
-| Older adult in Bihar, 63 | Preparing pension papers | Know which documents, and where the official form is |
+Mobile-first web app in **English, Hindi, Tamil and Bengali**, with spoken input
+and read-aloud guidance where the browser supports them. Large tap choices and
+on-screen text keep the flow usable without voice.
 
-What they share: a phone, a language other than English, low trust in forms,
-and no one to ask. Not “digital literacy” — *decision* literacy.
+## Slide 3 · Live demo — confirm first, then guide
 
-## Slide 3 · How it works, in one flow
+1. The student says **“Meri scholarship mein dikkat hai.”** The app asks what the
+   portal shows and offers three large choices: **Defective / Rejected / I'm not sure**.
+2. It reads back **“I heard ‘Defective’. Is that right?”** and waits. Nothing is
+   acted on before the student agrees.
+3. On confirmation it asks what the correction remark says, then reads and shows
+   one verified step for opening the correction form — *My Applications → Proceed
+   → Fill/Edit Application Form* — with the official source.
+   **“Dobara sunao”** repeats the step; **“ho gaya”** advances. The app does not
+   make the correction.
+4. A correction to **Rejected** — or “I'm not sure” — goes to the official
+   helpdesk (email and phone on screen) instead of correction instructions.
 
-1. Say **“Meri scholarship mein dikkat hai.”**
-2. App: **“What does the portal status say?”** — Defective / Rejected / I'm not sure.
-3. **“I heard ‘Defective’. Is that right?”** — nothing happens until the student
-   agrees; a correction to *Rejected* goes to the official helpdesk.
-4. **“What does the correction remark say?”** → **“Scheme form mein course year
-   galat hai.”**
-5. App reads and shows the first verified step — *My Applications → Proceed →
-   Fill/Edit Application Form* — with the official NSP link, a last-verified
-   date, and **“dobara sunao” / “ho gaya”** to repeat or tick it off.
+**One unclear word** is asked about on its own and the student keeps their place;
+after two attempts they can tap, type, or show the notice photo. The microphone
+is off whenever the app speaks.
 
-Safety rule: **the status is confirmed by read-back before any action.** Acting
-on “Rejected” with a correction checklist is worse than saying nothing.
+## Slide 4 · What powers it — no API keys to run
 
-Robustness: one unclear word is asked about on its own, the place is kept, and
-after two failures the student can tap, type, or show the notice photo. The
-microphone pauses whenever the app speaks.
+- **Voice in and out:** browser Speech Recognition for input, `speechSynthesis`
+  for read-aloud; recorded clips in four languages when no local voice exists.
+  Availability and quality vary by browser and device.
+- **Notice photos:** Tesseract OCR on the device. A scan helps read a notice; it
+  cannot verify an application's status.
+- **Setup:** `docker compose up`. No key, no account, no card.
+- **Handoff:** official portals handle sign-in, personal status, corrections and
+  submissions. We link, we do not act there.
 
-## Slide 4 · What it depends on (be honest)
+## Slide 5 · Risks and limits — a guide, not a government portal
 
-| Dependency | Why it matters | What happens without it |
-| --- | --- | --- |
-| Browser Web Speech API (`SpeechRecognition`) | Free voice input, no key | Typing and photo still work |
-| `speechSynthesis` + recorded clips in the repo | Spoken guidance | Text guidance, recorded prompts |
-| tesseract.js, on device | Read a notice photo without uploading | Type the words instead |
-| Official `*.gov.in` pages | Every instruction's source | We link out, never guess |
-| Signed-in portals | Personal status, submission | The student reads the status; we confirm it |
+Kaagaz Saathi cannot read a personal application status, decide eligibility, or
+submit a form. Speech recognition can mishear and OCR can misread a blurry
+notice, so the demo reads the status back for confirmation and always keeps tap
+choices and text available. On-device OCR does **not** mean voice is processed
+on-device or works offline — that depends on the browser.
 
-We do **not** need an LLM API, an account, or a card to run: `docker compose up`
-on a clean machine, no keys. That is a deliberate constraint — a tool for Bharat
-cannot depend on a per-request bill.
+We publish only verified official links and steps, each with a **last verified**
+date shown in the app. If a step or a source has not been checked, it is marked
+**“TODO: verify”** in the submission notes instead of being presented as
+guidance. For deadlines or amounts that vary by scheme, the app says it has no
+verified answer and points at the portal.
 
-## Slide 5 · Risks, and how we handle them
+## Slide 6 · Launch plan — start with one college help desk
 
-- **A wrong instruction is worse than none.** Every step has a gov URL and a
-  last-verified date; sources we have not confirmed carry a visible “Source to be
-  verified” marker, and those are listed in the README.
-- **Speech in Indian accents and code-mixing.** Portal words stay in English
-  inside Hindi/Tamil/Bengali sentences; unclear words are repaired, not replaced.
-- **Privacy.** Photos and transcripts stay in the tab; identifiers are masked
-  before they reach speech or storage. Nothing is uploaded to us.
-- **Not a government service.** We route to the issuer for every decision and
-  say so on screen.
+Pilot the scholarship flow with a college scholarship desk, using sample or
+redacted notices. Start there because it tests the demo's key decision: can a
+student tell **Defective** from **Rejected** and reach the right next step
+without a volunteer taking over? Then test ration portability with an RSETI or
+Common Service Centre, and Bihar pension guidance with a Bihar CSC.
 
-## Slide 6 · Launch plan
+Measure whether users reach the correct official next step unaided, how long it
+takes, how often they correct a speech or OCR error, and where they switch to
+taps, ask for help, or stop. Ask each participant to explain what they will do
+next in their own words. Break results down by language and input mode.
 
-**Weeks 0–4 · One flow, one place.** Pilot with a college scholarship cell and a
-CSC (Common Service Centre) in Bihar. Measure: share of sessions that reach a
-verified first step, and share where the read-back was corrected (that is our
-error rate, and our best learning signal).
-
-**Weeks 4–8 · Second journey.** Ration portability with a workers' helpline;
-add the state-level pointers we already link to.
-
-**Weeks 8–12 · Trust and reach.** Publish the content file as a reviewable
-artefact (every source, every date), add Hindi-first onboarding, and get a
-partner to confirm the TODO sources before scaling the wording.
-
-**Not in this build:** authenticated status lookups, payments, offline voice in
-Hindi/Tamil/Bengali, and any claim about eligibility.
+These are pilot measures, not impact claims. Any statistic about how widespread
+the problem is or how much time the app saves: **verify before publishing.**
 
 ---
 
-## 6-slide outline for the deck
+## 6-slide outline (for the deck itself)
 
-1. **“Defective.”** — the one word, on a phone, in a language the reader is not
-   fluent in.
+1. **“Defective.”** — the word, on a phone, in a language the reader is not fluent in.
 2. **Three people, three moments** — student, moved worker, older adult.
 3. **The flow, four screens** — gate → read-back → remark → first step with source.
-4. **The safety rule** — why we confirm before acting; Rejected goes to the helpdesk.
+4. **The safety rule** — confirm before acting; Rejected goes to the helpdesk.
 5. **Runs anywhere, no keys** — `docker compose up`, on-device OCR, browser voice,
-   gov sources with dates.
-6. **Pilot, measure, expand** — one flow in one place, then ration, with the error
-   rate from read-back corrections as the metric.
+   gov sources with dates; limits stated plainly.
+6. **Pilot, measure, expand** — one flow in one place, then ration, with the
+   read-back correction rate as the error signal.
 
 ## Talking points for the demo video
 
-- The read-back screen is the product: it is what makes acting on a guess
-  unacceptable.
+- The read-back screen is the product: it makes acting on a guess unacceptable.
 - Portal words stay in English on purpose — that is what the student sees.
 - “I'm not sure” is a valid answer, and it also goes to the helpdesk.
 - The practice notice contains no personal data, so judges can try it.
+- Every step carries a government URL and a last-verified date.

@@ -127,7 +127,7 @@ whole conversation is tested without a browser:
 | --- | --- |
 | `tests/dialogue.test.mjs` | The scripted scholarship journey, tap vs voice, the Rejected correction, unclear-word repair, both gates, four languages |
 | `tests/guidance.test.mjs` | 32 routing fixtures, spoken menu labels, saved-case storage |
-| `tests/content.test.mjs` | Every instruction has a gov URL + last-verified date; TODO list is explicit |
+| `tests/content.test.mjs` | Every instruction has a gov URL + last-verified date and a note saying what was confirmed; generated module matches the JSON |
 | `tests/spec.test.mjs` | Real browser: home prompt in 4 languages, three choices, correction to helpdesk, unclear + two-failure fallback, microphone off during playback |
 | `tests/browser.test.mjs` | Mobile/desktop layout, accessibility (axe), OCR, save/resume, audio |
 | `tests/offline-voice.test.mjs` | The bundled on-device recognizer hears a real recording, with the network blocked |
@@ -138,9 +138,9 @@ whole conversation is tested without a browser:
   URL and a `lastVerified` date.
 - The app never states a deadline or amount it cannot source. Asked for a
   deadline, it says it does not have a verified one and points at the portal.
-- Sources marked `"todo": true` are shown in the app as **“Source to be
-  verified”** and listed at the end of this file. They are the ones a human still
-  has to confirm.
+- A source can be marked `"todo": true`, which shows **“Source to be verified”**
+  in the app instead of a date. No source is marked that way today; the three
+  that were (NSP manual, Bihar form, ONORC FAQ) were confirmed on 2026-11-30.
 - Changing content: edit the JSON, run `npm run content`, run `npm test`.
 
 ## Tests
@@ -176,25 +176,34 @@ npx playwright-core install chromium --only-shell
 - Reading a notice photo is Tesseract on the device: handwriting and bad light
   are out of scope, and the student must check the words before continuing.
 
-## TODO: verify before launch
+## Official sources, and what is still open
 
-These are visible in the app as “Source to be verified”. Nothing here is
-invented; each needs a human to open the official page and confirm the wording.
+Every instruction links a `*.gov.in` page that was opened and checked on
+**2026-11-30**; the app shows that date under the link. The confirmed facts:
 
-1. **NSP student FAQ** (`scholarships.gov.in/public/faq/schemeguidelines/studentFAQs`)
-   — confirm the question number and the exact on-screen labels
-   *My Applications → Proceed → Fill/Edit Application Form*.
-2. **Bihar pension registration** (`sspmis.bihar.gov.in`) — confirm the current
-   document list (Aadhaar, bank passbook, voter ID, photo) and eligibility.
-3. **ONORC / ration portability FAQ** (`dfpd.gov.in/faqs/en`) — confirm the entry
-   that covers using an existing NFSA card in another state, and that the
-   Mera Ration 2.0 guide is still the right pointer.
+| Flow | Source | What it confirms |
+| --- | --- | --- |
+| Scholarship correction | `scholarships.gov.in/public/FAQ/NSP_FAQsORApplicationUsermanul_V2.2.pdf` | Defective applications: My Applications → Proceed → Fill/Edit Application Form; Basic Information rules |
+| Scholarship rejected | `scholarships.gov.in/nsphelpdesk` | Helpdesk email and phone (0120 6619540), shown on the helpdesk card |
+| Ration portability | `nfsa.gov.in/doc/FAQ_for_Mera_Ration_2.pdf` | An existing NFSA card works at any fair price shop in the country (ONORC); Mera Ration 2.0 features |
+| Bihar pension | `sspmis.bihar.gov.in/RegisterNewBeneficiary.action`, `/CheckBeneficiaryStatus` | Document uploads (Aadhaar, passbook, voter ID, photo), status lookup, helpline 18003456262 |
+| Scheme dates | `scholarships.gov.in/All-Scholarships` | Published application and verification dates per scheme |
 
-Sources checked and marked verified on 2026-11-30 (all return HTTP 200):
-`scholarships.gov.in/All-Scholarships`, `scholarships.gov.in/nsphelpdesk`,
-`sspmis.bihar.gov.in` (status page), `myscheme.gov.in`,
-`nfsa.gov.in/doc/FAQ_for_Mera_Ration_2.pdf`,
-`nfsa.gov.in/portal/ration_card_state_portals_aa`.
+**Deliberately generic, because the value varies by scheme and year:** deadlines,
+scholarship amounts, grain entitlements and pension amounts. The app says it has
+no verified deadline and points at the portal instead of guessing.
+
+**Still open before a public launch (in the submission notes, not in the app):**
+
+1. `dfpd.gov.in` pages render with JavaScript and could not be read by the
+   crawler; the app links the NFSA FAQ PDF instead. If DFPD is linked directly,
+   re-check it first.
+2. The Mera Ration 2.0 Android listing
+   (`play.google.com/store/apps/details?id=com.nic.onenationonecard`) is NIC's
+   official app; confirm in the store that it is the 2.0 release before linking
+   it anywhere.
+3. The Basic Information branch is one instruction, not a checklist — a human
+   should decide how much of the withdraw/reapply rule to spell out.
 
 ## Demo, pitch and build log
 

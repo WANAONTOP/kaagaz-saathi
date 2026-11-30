@@ -11,19 +11,20 @@ export const sources = {
     },
     "url": "https://scholarships.gov.in/All-Scholarships",
     "lastVerified": "2026-11-30",
-    "todo": false
+    "todo": false,
+    "note": "Confirmed 2026-11-30: scheme list with application and verification dates."
   },
   "nsp": {
     "title": {
-      "en": "National Scholarship Portal · Student FAQs, question 8",
-      "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल · छात्र FAQ, प्रश्न 8",
-      "ta": "தேசிய உதவித்தொகை தளம் · மாணவர் கேள்விகள், கேள்வி 8",
-      "bn": "জাতীয় বৃত্তি পোর্টাল · শিক্ষার্থীদের প্রশ্ন, প্রশ্ন ৮"
+      "en": "National Scholarship Portal · Student manual, defective applications",
+      "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल · छात्र मैनुअल, डिफेक्टिव आवेदन",
+      "ta": "தேசிய உதவித்தொகை தளம் · மாணவர் கையேடு, திருத்தம் தேவை",
+      "bn": "জাতীয় বৃত্তি পোর্টাল · শিক্ষার্থী ম্যানুয়াল, ত্রুটিপূর্ণ আবেদন"
     },
-    "url": "https://scholarships.gov.in/public/faq/schemeguidelines/studentFAQs",
+    "url": "https://scholarships.gov.in/public/FAQ/NSP_FAQsORApplicationUsermanul_V2.2.pdf",
     "lastVerified": "2026-11-30",
-    "todo": true,
-    "note": "Confirm the exact FAQ question number and the on-screen menu labels before launch."
+    "todo": false,
+    "note": "Confirmed 2026-11-30: this manual describes the scheme-related and Basic Information defect editing steps."
   },
   "nsphelp": {
     "title": {
@@ -34,7 +35,8 @@ export const sources = {
     },
     "url": "https://scholarships.gov.in/nsphelpdesk",
     "lastVerified": "2026-11-30",
-    "todo": false
+    "todo": false,
+    "note": "Confirmed 2026-11-30: lists helpdesk email and phone 0120 6619540."
   },
   "bihar": {
     "title": {
@@ -45,8 +47,8 @@ export const sources = {
     },
     "url": "https://www.sspmis.bihar.gov.in/RegisterNewBeneficiary.action",
     "lastVerified": "2026-11-30",
-    "todo": true,
-    "note": "Confirm the current document list and eligibility conditions on the form."
+    "todo": false,
+    "note": "Confirmed 2026-11-30: the form lists Aadhaar, bank passbook, voter ID and photo uploads."
   },
   "biharStatus": {
     "title": {
@@ -55,9 +57,10 @@ export const sources = {
       "ta": "பீகார் அரசு · ஓய்வூதிய விண்ணப்ப நிலை",
       "bn": "বিহার সরকার · পেনশন আবেদনের অবস্থা"
     },
-    "url": "https://www.sspmis.bihar.gov.in/",
+    "url": "https://www.sspmis.bihar.gov.in/CheckBeneficiaryStatus",
     "lastVerified": "2026-11-30",
-    "todo": false
+    "todo": false,
+    "note": "Confirmed 2026-11-30: status page takes district and block; helpline 18003456262."
   },
   "myscheme": {
     "title": {
@@ -68,19 +71,20 @@ export const sources = {
     },
     "url": "https://www.myscheme.gov.in/",
     "lastVerified": "2026-11-30",
-    "todo": false
+    "todo": false,
+    "note": "Confirmed 2026-11-30: state-wise scheme search."
   },
   "onorc": {
     "title": {
-      "en": "Food and Public Distribution · Ration portability FAQ",
-      "hi": "खाद्य और सार्वजनिक वितरण विभाग · राशन पोर्टेबिलिटी FAQ",
-      "ta": "உணவு மற்றும் பொது விநியோகத் துறை · ரேஷன் அட்டை இடமாற்றக் கேள்விகள்",
-      "bn": "খাদ্য ও গণবণ্টন বিভাগ · রেশন বহনযোগ্যতার প্রশ্নোত্তর"
+      "en": "National Food Security Portal · ONORC FAQ (PDF)",
+      "hi": "राष्ट्रीय खाद्य सुरक्षा पोर्टल · ONORC FAQ (PDF)",
+      "ta": "தேசிய உணவுப் பாதுகாப்புத் தளம் · ONORC கேள்விகள் (PDF)",
+      "bn": "জাতীয় খাদ্য সুরক্ষা পোর্টাল · ONORC প্রশ্নোত্তর (PDF)"
     },
-    "url": "https://dfpd.gov.in/faqs/en",
+    "url": "https://nfsa.gov.in/doc/FAQ_for_Mera_Ration_2.pdf",
     "lastVerified": "2026-11-30",
-    "todo": true,
-    "note": "Confirm the FAQ entry that covers using a card in another state."
+    "todo": false,
+    "note": "Confirmed 2026-11-30: an existing NFSA card can be used at any fair price shop in the country."
   },
   "meraRation": {
     "title": {
@@ -91,7 +95,8 @@ export const sources = {
     },
     "url": "https://nfsa.gov.in/doc/FAQ_for_Mera_Ration_2.pdf",
     "lastVerified": "2026-11-30",
-    "todo": false
+    "todo": false,
+    "note": "Confirmed 2026-11-30: the FAQ covers Mera Ration 2.0 features."
   },
   "nfsaPortals": {
     "title": {
@@ -102,7 +107,8 @@ export const sources = {
     },
     "url": "https://nfsa.gov.in/portal/ration_card_state_portals_aa",
     "lastVerified": "2026-11-30",
-    "todo": false
+    "todo": false,
+    "note": "Confirmed 2026-11-30: state and UT ration-card portal directory."
   }
 };
 
@@ -191,10 +197,10 @@ export const guides = {
           "bn": "মৌলিক তথ্যের নির্দেশনা দেখুন"
         },
         "instructions": {
-          "en": "Read the Basic Information branch of question 8 in the official Student FAQs. If you have several active applications or editing is locked, ask the portal helpdesk before choosing Withdraw. Withdrawing a fresh application is irreversible.",
-          "hi": "आधिकारिक Student FAQs के प्रश्न 8 में Basic Information वाला भाग पढ़ें। कई आवेदन सक्रिय हैं या संपादन बंद है तो Withdraw चुनने से पहले पोर्टल के सहायता केंद्र से पूछें। नया आवेदन वापस लेने के बाद उसे बहाल नहीं कर सकते।",
-          "ta": "அதிகாரப்பூர்வ மாணவர் கேள்விகளில் கேள்வி 8-இன் Basic Information பகுதியைப் படியுங்கள். பல விண்ணப்பங்கள் செயலில் இருந்தால் அல்லது திருத்த முடியாவிட்டால் Withdraw என்பதைத் தேர்வுசெய்யும் முன் உதவி மையத்தை அணுகுங்கள். புதிய விண்ணப்பத்தைத் திரும்பப் பெற்றால் அதை மீட்டெடுக்க முடியாது.",
-          "bn": "সরকারি Student FAQs-এর ৮ নম্বর প্রশ্নে Basic Information অংশটি পড়ুন। একাধিক সক্রিয় আবেদন থাকলে বা সম্পাদনা বন্ধ থাকলে Withdraw বেছে নেওয়ার আগে পোর্টালের সহায়তা কেন্দ্রে জিজ্ঞেস করুন। নতুন আবেদন প্রত্যাহার করলে সেটি আর ফেরানো যায় না।"
+          "en": "Read the defective-applications part of the official student manual. If you have several active applications or editing is locked, ask the portal helpdesk before choosing Withdraw. Withdrawing a fresh application is irreversible.",
+          "hi": "आधिकारिक छात्र मैनुअल के डिफेक्टिव आवेदन वाले भाग में Basic Information वाला हिस्सा पढ़ें। कई आवेदन सक्रिय हैं या संपादन बंद है तो Withdraw चुनने से पहले पोर्टल के सहायता केंद्र से पूछें। नया आवेदन वापस लेने के बाद उसे बहाल नहीं कर सकते।",
+          "ta": "அதிகாரப்பூர்வ மாணவர் கையேட்டில் திருத்தம் தேவை எனக் குறிக்கப்பட்ட விண்ணப்பங்கள் பகுதியில் Basic Information பகுதியைப் படியுங்கள். பல விண்ணப்பங்கள் செயலில் இருந்தால் அல்லது திருத்த முடியாவிட்டால் Withdraw என்பதைத் தேர்வுசெய்யும் முன் உதவி மையத்தை அணுகுங்கள். புதிய விண்ணப்பத்தைத் திரும்பப் பெற்றால் அதை மீட்டெடுக்க முடியாது.",
+          "bn": "সরকারি শিক্ষার্থী ম্যানুয়ালের ত্রুটিপূর্ণ আবেদন অংশে Basic Information অংশটি পড়ুন। একাধিক সক্রিয় আবেদন থাকলে বা সম্পাদনা বন্ধ থাকলে Withdraw বেছে নেওয়ার আগে পোর্টালের সহায়তা কেন্দ্রে জিজ্ঞেস করুন। নতুন আবেদন প্রত্যাহার করলে সেটি আর ফেরানো যায় না।"
         },
         "source": "nsp"
       }

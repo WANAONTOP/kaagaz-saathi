@@ -96,6 +96,7 @@ export const handoffs = {
   scholarshipStatus: {
     title: words('Check your exact application status', 'अपने आवेदन की सही स्थिति देखें',
       'விண்ணப்பத்தின் சரியான நிலையைப் பாருங்கள்', 'আবেদনের সঠিক অবস্থা দেখুন'),
+    contact: '0120 6619540 · helpdesk[at]nsp[dot]gov[dot]in',
     detail: words('Sign in on the official portal to read the full remark. If there is no edit option or it shows a different status, contact the portal helpdesk.',
       'पूरी टिप्पणी पढ़ने के लिए आधिकारिक पोर्टल में साइन इन करें। अगर संपादन का विकल्प नहीं है या कोई दूसरी स्थिति दिख रही है, तो पोर्टल के सहायता केंद्र से संपर्क करें।',
       'முழுக் குறிப்பைப் படிக்க அதிகாரப்பூர்வத் தளத்தில் உள்நுழையுங்கள். திருத்தும் வசதி இல்லையெனில் அல்லது வேறு நிலை காட்டினால், தளத்தின் உதவி மையத்தைத் தொடர்புகொள்ளுங்கள்.',
