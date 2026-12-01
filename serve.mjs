@@ -4,6 +4,7 @@ import { stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { directory } from './server/directory.mjs';
+import { agentHandler } from './server/agent.mjs';
 
 const root = resolve(fileURLToPath(new URL('./dist/', import.meta.url)));
 const port = Number(process.env.KAAGAZ_PORT ?? 4177);
@@ -22,7 +23,9 @@ const types = {
 };
 
 const server = createServer(async (request, response) => {
-  if (request.url.split('?')[0] === '/api/directory') return directory(request, response);
+  const route = request.url.split('?')[0];
+  if (route === '/api/directory') return directory(request, response);
+  if (route === '/api/agent') return agentHandler(request, response);
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;
