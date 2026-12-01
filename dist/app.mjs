@@ -1,6 +1,7 @@
 import { caseDetails, chooseText, guides, handoffs, language, prompts, services, sources } from './catalog.mjs';
 import { localize } from './copy.mjs';
 import { confirmationAnswer, confirmTransition, differentScholarshipStatus, guideFor, mentionsUnsupportedService, questions, readCommand, readDetail, resolveService } from './guidance.mjs';
+import { freeFormIntent } from './agent-core.mjs';
 import { redactNumbers } from './privacy.mjs';
 import { confirmationSummaries, spokenChoice } from './voice.mjs';
 import { isSupportedPhoto, readPhoto } from './photo.mjs';
@@ -15,7 +16,8 @@ const ui = {
   upload: get('upload'), file: get('image-upload'), submit: get('submit'),
   saved: get('saved-dialog'), savedList: get('saved-list'), savedCount: get('saved-count'),
   sample: get('sample-dialog'), sampleImage: get('sample-image'),
-  share: get('share-dialog'), shareText: get('share-text'), shareFeedback: get('share-feedback')
+  share: get('share-dialog'), shareText: get('share-text'), shareFeedback: get('share-feedback'),
+  live: get('live-transcript')
 };
 const languageKey = 'kaagaz-saathi.language.v1';
 const sampleUrl = new URL('./practice-notice.png', import.meta.url);
@@ -36,7 +38,9 @@ const state = {
   pendingStatus: null,
   pendingRemark: '',
   card: null,
-  attempts: 0
+  attempts: 0,
+  history: [],
+  voiceLangRetry: false
 };
 
 function preferredLanguage() {
@@ -141,6 +145,18 @@ function syncInput() {
   ui.mic.disabled = Boolean(state.photoJob);
   ui.upload.disabled = Boolean(state.photoJob || recording);
   ui.submit.disabled = Boolean(state.photoJob || recording);
+  document.body.dataset.voice = state.voiceSession ? 'live' : 'off';
+  if (!state.voiceSession) showInterim('');
+}
+
+// The live transcript is the line under the microphone. Interim results show
+// there while the browser is still guessing, so a long answer is never typed
+// blind, and the final transcript replaces it.
+function showInterim(text) {
+  const visible = Boolean(text) && state.voiceSession && !state.sound;
+  ui.live.hidden = !visible;
+  ui.live.textContent = visible ? word('hearing', { text }) : '';
+  document.body.dataset.interim = visible ? 'true' : 'false';
 }
 
 function stopRecognition() {
@@ -151,14 +167,17 @@ function stopRecognition() {
   if (active) {
     try { active.abort(); } catch { /* It may already have ended. */ }
   }
+  showInterim('');
   syncInput();
 }
 
 function endConversationVoice() {
   state.voiceSession = false;
   state.pendingVoice = null;
+  state.voiceLangRetry = false;
   stopRecognition();
   stopSound();
+  document.body.dataset.voice = 'off';
 }
 
 function micTimeout(listener, duration) {
@@ -214,18 +233,32 @@ function useMicrophone() {
 }
 
 function listenAgain() {
-  if (state.voiceSession && !document.hidden && !document.querySelector('dialog[open]')) startListening();
+  if (!state.voiceSession || document.hidden || document.querySelector('dialog[open]')) return;
+  state.voiceLangRetry = false;
+  startListening();
 }
 
-function startListening() {
+function startListening(forcedLocale) {
   if (state.sound) return;
-  const Recognizer = recognitionEngine();
+  const Recognizer = forcedLocale
+    ? (window.SpeechRecognition || window.webkitSpeechRecognition)
+    : recognitionEngine();
+  if (!Recognizer) {
+    endConversationVoice();
+    showFeedback('micUnavailable', true);
+    return;
+  }
   let listener;
   try {
-    listener = Recognizer === LocalEnglishRecognition ? new LocalEnglishRecognition(Boolean(state.pendingVoice)) : new Recognizer();
-    listener.lang = language[state.lang].locale;
+    listener = Recognizer === LocalEnglishRecognition
+      ? new LocalEnglishRecognition(Boolean(state.pendingVoice))
+      : new Recognizer();
+    // A retry after an unclear turn listens in the other language, so an
+    // English sentence said during a Hindi session (or the reverse) gets one
+    // honest second chance before the app falls back to tap or type.
+    listener.lang = forcedLocale ?? language[state.lang].locale;
     listener.continuous = false;
-    listener.interimResults = false;
+    listener.interimResults = state.voiceSession;
     listener.maxAlternatives = 1;
     listener.onstart = () => {
       if (state.recognition !== listener) return;
@@ -238,13 +271,24 @@ function startListening() {
     };
     listener.onresult = (event) => {
       if (state.recognition !== listener) return;
-      const text = Array.from(event.results, (result) => result[0]?.transcript ?? '').join(' ').trim();
+      const results = Array.from(event.results ?? []);
+      const text = results.map((result) => result[0]?.transcript ?? '').join(' ').trim();
+      const final = results.at(-1)?.isFinal ?? true;
+      if (!text) return;
+      if (!final && state.voiceSession) {
+        showInterim(text);
+        micTimeout(listener, 24_000);
+        return;
+      }
       if (!text) return;
       stopRecognition();
       state.autoRead = true;
       const safeText = redactNumbers(text).slice(0, ui.message.maxLength);
       if (state.voiceSession) {
-        receiveVoiceTurn(safeText);
+        receiveVoiceTurn(safeText).catch(() => {
+          endConversationVoice();
+          showFeedback('micFailed', true);
+        });
         return;
       }
       ui.message.value = safeText;
@@ -283,6 +327,68 @@ function startListening() {
   }
 }
 
+// ---- The free-form answer path -------------------------------------------------
+// A typed or spoken question that the deterministic router would only send to
+// the "which service?" prompt is answered from the curated content instead.
+// A question that arrives while a status read-back is waiting is only allowed
+// to step aside when it is clearly phrased as a question ("what does defective
+// mean?"), never when it is just the status word itself.
+
+function freeFormEligible(route, signal) {
+  if (state.pendingStatus || state.plan) return false;
+  // Only a clearly phrased question may take the turn: a notice, a statement
+  // or a bare status word has to keep following the deterministic routes.
+  if (!signal.confident || !signal.question) return false;
+  if (route.kind === 'question') {
+    return route.question === 'service' || route.question === 'scholarshipStatus';
+  }
+  return route.kind === 'unclear';
+}
+
+async function askAgent(text) {
+  state.history.push({ role: 'user', text });
+  try {
+    const response = await fetch('/api/agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, lang: state.lang, history: state.history.slice(-8) })
+    });
+    if (!response.ok) throw new Error('agent ' + response.status);
+    const data = await response.json();
+    if (typeof data?.answer !== 'string' || !data.source?.url) throw new Error('agent shape');
+    return data;
+  } catch {
+    showFeedback('answerFail', true);
+    return null;
+  }
+}
+
+function applyAnswer(data) {
+  state.card = { ...data, kind: 'answer', intent: data.kind };
+  state.reply = null;
+  state.plan = null;
+  state.pendingStatus = null;
+  state.pendingRemark = '';
+  state.attempts = 0;
+  if (data.answer) state.history.push({ role: 'assistant', text: data.answer, topic: data.topic ?? null });
+  state.history = state.history.slice(-10);
+  showFeedback(null);
+  revealReply();
+}
+
+async function maybeFreeForm(input) {
+  if (!input || state.pendingStatus || state.plan) return false;
+  const signal = freeFormIntent(input, state.history);
+  if (!signal.confident) return false;
+  const previous = currentQuestion(input);
+  const route = guideFor(input, { previous, attempts: state.attempts });
+  if (!freeFormEligible(route, signal)) return false;
+  const data = await askAgent(input);
+  if (!data || data.kind === 'clarify') return false;
+  applyAnswer(data);
+  return true;
+}
+
 function currentQuestion(input) {
   if (state.reply?.kind === 'question') return state.reply;
   if (state.plan?.guideId === 'scholarship-remark') return { question: 'scholarship' };
@@ -290,7 +396,7 @@ function currentQuestion(input) {
   return null;
 }
 
-function receiveVoiceTurn(text) {
+async function receiveVoiceTurn(text) {
   if (state.card?.kind === 'confirm') {
     handleInput(text);
     return;
@@ -316,6 +422,32 @@ function receiveVoiceTurn(text) {
   const choice = spokenChoice(previous?.question, text);
   const action = inputAction(text, choice);
   const route = action ? null : guideFor(text, { previous, answer: choice });
+  const answerable = Boolean(route) && (route.kind === 'unclear' ||
+    (route.kind === 'question' && ['service', 'scholarshipStatus'].includes(route.question)));
+  if (!action && answerable && !state.pendingStatus && !state.plan) {
+    // A free-form question that the gate cannot use is answered from the
+    // curated content. If nothing recognises it, the turn gets one retry in
+    // the other live language before the app falls back to tap or type.
+    if (await maybeFreeForm(text)) {
+      state.voiceLangRetry = false;
+      return;
+    }
+    const signal = freeFormIntent(text, state.history);
+    const routedNowhere = !resolveService(text) && !signal.confident;
+    if (routedNowhere && state.voiceSession && !state.voiceLangRetry) {
+      state.voiceLangRetry = true;
+      const other = state.lang === 'en' ? 'hi-IN' : 'en-IN';
+      const name = state.lang === 'en' ? language.hi.name : language.en.name;
+      speak(word('voiceSwitch', { language: name }), 'voiceRetry', () => startListening(other));
+      return;
+    }
+    if (route.kind === 'unclear') {
+      showFeedback('unclearFallback');
+      speak(word('unclearFallback'), 'unclear', endConversationVoice);
+      return;
+    }
+  }
+  state.voiceLangRetry = false;
   const key = action ?? route.id ?? route.reason ?? route.question;
   state.pendingVoice = { text, choice };
   ui.message.value = text;
@@ -346,6 +478,7 @@ function stopSound() {
   const active = state.sound;
   if (!active) return;
   state.sound = null;
+  document.body.dataset.speaking = 'false';
   if (active instanceof HTMLAudioElement) active.pause();
   else window.speechSynthesis?.cancel();
   refreshSpeaker();
@@ -355,6 +488,7 @@ function endSound(active) {
   if (state.sound !== active) return;
   clearTimeout(state.soundTimer);
   state.sound = null;
+  document.body.dataset.speaking = 'false';
   refreshSpeaker();
 }
 
@@ -373,6 +507,7 @@ function playClip(clip, after) {
   }
   const audio = new Audio(new URL('./audio/' + state.lang + '/' + clip + '.mp3', import.meta.url));
   state.sound = audio;
+  document.body.dataset.speaking = 'true';
   watchSound(audio);
   refreshSpeaker();
   audio.addEventListener('ended', () => {
@@ -399,7 +534,8 @@ function speak(text, clip, after) {
   const match = voices.find((voice) => voice.lang.toLowerCase() === requested && voice.localService) ??
     voices.find((voice) => voice.lang.toLowerCase().split('-')[0] === state.lang && voice.localService);
   if (!match || typeof SpeechSynthesisUtterance === 'undefined') {
-    playClip(clip, after);
+    if (clip) playClip(clip, after);
+    else after?.();
     return;
   }
   const utterance = new SpeechSynthesisUtterance(text);
@@ -407,6 +543,7 @@ function speak(text, clip, after) {
   utterance.lang = requested;
   utterance.rate = .95;
   state.sound = utterance;
+  document.body.dataset.speaking = 'true';
   watchSound(utterance);
   refreshSpeaker();
   utterance.onend = () => {
@@ -430,6 +567,10 @@ function speak(text, clip, after) {
 function speakReply() {
   const result = state.card ?? state.reply;
   if (!result) return;
+  if (result.kind === 'answer') {
+    speak(result.answer, null, listenAgain);
+    return;
+  }
   if (result.kind === 'confirm') {
     speak(word('confirmStatus', { status: portalWord(result.status) }) + ' ' + word('confirmStatusHint'),
       'confirm-status-' + result.status, listenAgain);
@@ -481,6 +622,19 @@ function addSource(card, id) {
   card.append(element('p', word('source'), 'source-note'), block);
 }
 
+// An answer from /api/agent already carries its source (title, URL and the
+// date that URL was checked), so the card shows those exact values.
+function addAnswerSource(card, source) {
+  const block = element('div', '', 'source-block');
+  const link = element('a', source.title, 'source-link');
+  link.href = source.url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  const stamp = element('span', word('sourceVerified', { date: source.lastVerified }), 'source-stamp');
+  block.append(link, stamp);
+  card.append(element('p', word('source'), 'source-note'), block);
+}
+
 function progress(plan) {
   const total = guides[plan.guideId].steps.length;
   return word('stepX', { number: number(Math.min(plan.completed + 1, total)), total: number(total) });
@@ -493,6 +647,19 @@ function renderReply() {
   ui.reply.replaceChildren();
   if (!result) return;
   const header = element('div', '', 'reply-header');
+  if (result.kind === 'answer') {
+    header.append(element('h3', result.title ?? word('guidance')), speakerButton());
+    ui.reply.append(header, element('p', result.answer, 'answer-text'));
+    const card = element('div', '', 'next-card answer-card');
+    addAnswerSource(card, result.source);
+    ui.reply.append(card);
+    if (result.topic && services[result.topic]) {
+      const actions = element('div', '', 'result-actions');
+      actions.append(button(word('startSteps'), () => startTopic(result.topic), 'primary', 'check'));
+      ui.reply.append(actions);
+    }
+    return;
+  }
   if (result.kind === 'confirm') {
     header.append(element('h3', word('confirmStatus', { status: portalWord(result.status) })), speakerButton());
     ui.reply.append(header, element('p', word('confirmStatusHint')));
@@ -664,6 +831,8 @@ function clearConversation() {
   endConversationVoice();
   state.photoJob = null;
   state.autoRead = false;
+  state.history = [];
+  state.voiceLangRetry = false;
   state.plan = null;
   state.reply = null;
   state.card = null;
@@ -694,7 +863,7 @@ function inputAction(input, answer) {
   return null;
 }
 
-function handleInput(input, answer) {
+async function handleInput(input, answer) {
   stopSound();
   showFeedback(null);
   if (!input && !answer) {
@@ -708,6 +877,9 @@ function handleInput(input, answer) {
     applyResult(confirmTransition(state.pendingStatus, input ?? '', state.attempts, remark), input ?? '');
     return;
   }
+  // The answer engine runs before the command words, but only when the
+  // deterministic router has nothing safer to offer (see freeFormEligible).
+  if (input && !answer && await maybeFreeForm(input)) return;
   const command = inputAction(input, answer);
   if (command === 'resume') {
     openSaved(true);
@@ -771,6 +943,16 @@ function completeStep() {
   running.completed += 1;
   if (running.id) persistPlan(running.id);
   revealReply();
+}
+
+function startTopic(topic) {
+  if (!services[topic]) return;
+  endConversationVoice();
+  clearConversation();
+  // Entering the guided flow is a tapped choice, not a free-form question:
+  // route it as the answer to the "which service" question so the gate opens
+  // exactly as it does from the example buttons.
+  applyResult(guideFor('', { previous: { kind: 'question', question: 'service' }, answer: topic }), '');
 }
 
 function resumeCase(record) {

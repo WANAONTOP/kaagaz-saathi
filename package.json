@@ -10,8 +10,8 @@
   "type": "module",
   "scripts": {
     "start": "node serve.mjs",
-    "test": "node --test tests/guidance.test.mjs tests/dialogue.test.mjs tests/content.test.mjs tests/live.test.mjs",
-    "test:browser": "node --test --test-timeout=90000 tests/spec.test.mjs tests/browser.test.mjs tests/live-browser.test.mjs",
+    "test": "node --test tests/guidance.test.mjs tests/dialogue.test.mjs tests/content.test.mjs tests/live.test.mjs tests/agent-core.test.mjs tests/agent-server.test.mjs",
+    "test:browser": "node --test --test-timeout=90000 tests/spec.test.mjs tests/browser.test.mjs tests/live-browser.test.mjs tests/agent-browser.test.mjs",
     "content": "node tools/build-content.mjs",
     "test:voice": "node --test tests/offline-voice.test.mjs"
   },

@@ -575,3 +575,22 @@ dialog::backdrop { background: #18362c70; }
 .live-results #reply a { text-decoration: underline; }
 .live-results #listen { margin-top: .65rem; }
 .live-results .source-note { padding: 0 .3rem; }
+
+/* Live conversation and the free-form answer card. */
+.live-transcript {
+  margin: .55rem 0 0;
+  padding: .5rem .7rem;
+  border: 1px solid #cbdfd2;
+  border-radius: .6rem;
+  background: var(--brand-pale);
+  color: var(--brand-strong);
+  font-size: .92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.reply .answer-text {
+  color: var(--ink);
+  font-size: 1.02rem;
+  line-height: 1.62;
+}
+.answer-card { margin-top: .65rem; }
