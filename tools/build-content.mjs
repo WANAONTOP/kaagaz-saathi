@@ -37,6 +37,36 @@ for (const [id, guide] of Object.entries(data.guides ?? {})) {
     }
   }
 }
+// The free-form answer engine composes only from these curated answers, so a
+// missing translation or an unknown source is a build error, not a fallback.
+for (const [id, intent] of Object.entries(data.intents ?? {})) {
+  for (const locale of locales) {
+    if (!intent.title?.[locale]) problems.push(id + ': missing ' + locale + ' title');
+  }
+}
+for (const [id, answer] of Object.entries(data.answers ?? {})) {
+  if (!['scholarship', 'ration', 'pension'].includes(answer.topic)) problems.push(id + ': unknown topic');
+  if (!Array.isArray(answer.intents) || !answer.intents.length) problems.push(id + ': no intents');
+  for (const intent of answer.intents ?? []) {
+    if (!data.intents?.[intent]) problems.push(id + ': unknown intent ' + intent);
+  }
+  if (!data.sources[answer.source]) problems.push(id + ': unknown source ' + answer.source);
+  for (const locale of locales) {
+    if (!answer.body?.[locale]) problems.push(id + ': missing ' + locale + ' body');
+  }
+}
+if (!data.sources[data.clarify?.source]) problems.push('clarify: unknown source');
+for (const locale of locales) {
+  if (!data.clarify?.body?.[locale]) problems.push('clarify: missing ' + locale + ' body');
+}
+// An answer may not carry a date or a rupee amount: those facts change, and
+// the engine is required to point at the official page instead of guessing.
+for (const [id, answer] of Object.entries(data.answers ?? {})) {
+  for (const locale of locales) {
+    const text = answer.body?.[locale] ?? '';
+    if (/\p{Nd}|₹/u.test(text)) problems.push(id + ' ' + locale + ': carries a number or amount');
+  }
+}
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
@@ -49,8 +79,14 @@ export const sources = ${JSON.stringify(data.sources, null, 2)};
 
 export const guides = ${JSON.stringify(data.guides, null, 2)};
 
+export const intents = ${JSON.stringify(data.intents, null, 2)};
+
+export const answers = ${JSON.stringify(data.answers, null, 2)};
+
+export const clarify = ${JSON.stringify(data.clarify, null, 2)};
+
 export const contentMeta = ${JSON.stringify({ schema: data.schema, lastVerified: data.lastVerified }, null, 2)};
 `;
 writeFileSync(target, body);
 console.log('wrote dist/content.mjs · ' + Object.keys(data.sources).length + ' sources, '
-  + Object.keys(data.guides).length + ' guides');
+  + Object.keys(data.guides).length + ' guides, ' + Object.keys(data.answers).length + ' answers');

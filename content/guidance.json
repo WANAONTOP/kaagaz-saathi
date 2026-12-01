@@ -1,6 +1,96 @@
 {
   "schema": "kaagaz-saathi/guidance@1",
   "lastVerified": "2026-11-30",
+  "intents": {
+    "status": {
+      "title": {
+        "en": "What the status means",
+        "hi": "स्थिति का मतलब",
+        "ta": "நிலையின் பொருள்",
+        "bn": "অবস্থার অর্থ"
+      }
+    },
+    "rejected": {
+      "title": {
+        "en": "If your application is rejected",
+        "hi": "आवेदन रिजेक्ट होने पर",
+        "ta": "விண்ணப்பம் நிராகரிக்கப்பட்டால்",
+        "bn": "আবেদন প্রত্যাখ্যাত হলে"
+      }
+    },
+    "correct": {
+      "title": {
+        "en": "What to correct",
+        "hi": "क्या सुधारना है",
+        "ta": "எதைத் திருத்த வேண்டும்",
+        "bn": "কী সংশোধন করতে হবে"
+      }
+    },
+    "screen": {
+      "title": {
+        "en": "Which screen to open",
+        "hi": "कौन सी स्क्रीन खोलें",
+        "ta": "எந்தத் திரையைத் திறக்க வேண்டும்",
+        "bn": "কোন স্ক্রিন খুলবেন"
+      }
+    },
+    "documents": {
+      "title": {
+        "en": "Documents to keep ready",
+        "hi": "कौन से दस्तावेज़ तैयार रखें",
+        "ta": "என்ன ஆவணங்களைத் தயார் வைக்க வேண்டும்",
+        "bn": "কী কী নথি প্রস্তুত রাখবেন"
+      }
+    },
+    "help": {
+      "title": {
+        "en": "Where to get help",
+        "hi": "मदद कहाँ मिलेगी",
+        "ta": "உதவி எங்கே கிடைக்கும்",
+        "bn": "কোথায় সাহায্য পাবেন"
+      }
+    },
+    "deadline": {
+      "title": {
+        "en": "About the deadline",
+        "hi": "आखिरी तारीख के बारे में",
+        "ta": "காலக்கெடு பற்றி",
+        "bn": "শেষ তারিখ সম্পর্কে"
+      }
+    },
+    "amount": {
+      "title": {
+        "en": "About the amount",
+        "hi": "रकम के बारे में",
+        "ta": "தொகை பற்றி",
+        "bn": "টাকার পরিমাণ সম্পর্কে"
+      }
+    },
+    "next": {
+      "title": {
+        "en": "What to do next",
+        "hi": "अब क्या करें",
+        "ta": "அடுத்து என்ன செய்ய வேண்டும்",
+        "bn": "এবার কী করবেন"
+      }
+    },
+    "clarify": {
+      "title": {
+        "en": "One more detail",
+        "hi": "एक और जानकारी",
+        "ta": "இன்னும் ஒரு விவரம்",
+        "bn": "আরেকটি তথ্য"
+      }
+    },
+    "answer": {
+      "title": {
+        "en": "Answer",
+        "hi": "जवाब",
+        "ta": "பதில்",
+        "bn": "উত্তর"
+      }
+    }
+  },
   "sources": {
     "nspDates": {
       "title": {
@@ -312,6 +402,264 @@
           "source": "nfsaPortals"
         }
       ]
+    }
+  },
+  "answers": {
+    "scholarship-status": {
+      "topic": "scholarship",
+      "intents": [
+        "status"
+      ],
+      "source": "nsp",
+      "body": {
+        "en": "The portal marks an application Defective when it has come back for a correction. Open the correction remark on the National Scholarship Portal; it names the field you have to change. Then come back and tell me what the remark says.",
+        "hi": "जब आवेदन सुधार के लिए वापस भेजा जाता है, तो पोर्टल उसे डिफेक्टिव (Defective) दिखाता है। राष्ट्रीय छात्रवृत्ति पोर्टल पर सुधार की टिप्पणी खोलें; उसमें लिखा होता है कि कौन सी जानकारी बदलनी है। फिर यहाँ आकर बताएं कि टिप्पणी में क्या लिखा है।",
+        "ta": "திருத்தத்திற்காக விண்ணப்பம் திருப்பி அனுப்பப்பட்டால் தளம் அதை Defective எனக் காட்டும். தேசிய உதவித்தொகைத் தளத்தில் திருத்தக் குறிப்பைத் திறங்கள்; எந்தத் தகவலை மாற்ற வேண்டும் என்று அதில் இருக்கும். பிறகு இங்கே வந்து குறிப்பில் என்ன என்று சொல்லுங்கள்.",
+        "bn": "সংশোধনের জন্য আবেদন ফেরত এলে পোর্টাল সেটিকে Defective দেখায়। জাতীয় বৃত্তি পোর্টালে সংশোধনের মন্তব্যটি খুলুন; কোন তথ্য বদলাতে হবে তা সেখানে লেখা থাকে। তারপর এখানে ফিরে মন্তব্যে কী আছে বলুন।"
+      }
+    },
+    "scholarship-correct": {
+      "topic": "scholarship",
+      "intents": [
+        "correct"
+      ],
+      "source": "nsp",
+      "body": {
+        "en": "The correction remark names the field to fix. On the National Scholarship Portal, open My Applications, choose Proceed on the affected application, then Fill/Edit Application Form. Change only the field the remark names, then submit the corrected application.",
+        "hi": "सुधार की टिप्पणी बताती है कि कौन सी जानकारी ठीक करनी है। राष्ट्रीय छात्रवृत्ति पोर्टल में My Applications खोलें, उस आवेदन पर Proceed चुनें, फिर Fill/Edit Application Form खोलें। सिर्फ़ टिप्पणी में बताई जानकारी बदलें और सुधरा हुआ आवेदन जमा करें।",
+        "ta": "எந்தத் தகவலைத் திருத்த வேண்டும் என்று குறிப்பு சொல்லும். தேசிய உதவித்தொகைத் தளத்தில் My Applications திறந்து, சம்பந்தப்பட்ட விண்ணப்பத்தில் Proceed தேர்ந்தெடுத்து, Fill/Edit Application Form திறங்கள். குறிப்பில் சொன்ன தகவலை மட்டும் மாற்றி, திருத்திய விண்ணப்பத்தைச் சமர்ப்பியுங்கள்.",
+        "bn": "কোন তথ্য ঠিক করতে হবে তা সংশোধনের মন্তব্য বলে দেয়। জাতীয় বৃত্তি পোর্টালে My Applications খুলে সংশ্লিষ্ট আবেদনে Proceed বেছে Fill/Edit Application Form খুলুন। মন্তব্যে বলা তথ্যটিই শুধু বদলে সংশোধিত আবেদন জমা দিন।"
+      }
+    },
+    "scholarship-screen": {
+      "topic": "scholarship",
+      "intents": [
+        "screen"
+      ],
+      "source": "nsp",
+      "body": {
+        "en": "Open the National Scholarship Portal and go to My Applications. Choose Proceed on the affected application, then select Fill/Edit Application Form. If the remark is about Basic Information, read the student manual’s defective-applications section before you change or withdraw anything.",
+        "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल खोलकर My Applications में जाएँ। उस आवेदन पर Proceed चुनें, फिर Fill/Edit Application Form चुनें। अगर टिप्पणी मूल जानकारी (Basic Information) के बारे में है, तो कुछ भी बदलने या वापस लेने से पहले छात्र मैनुअल का डिफेक्टिव आवेदन वाला भाग पढ़ें।",
+        "ta": "தேசிய உதவித்தொகைத் தளத்தைத் திறந்து My Applications-க்குச் செல்லுங்கள். சம்பந்தப்பட்ட விண்ணப்பத்தில் Proceed தேர்ந்தெடுத்து Fill/Edit Application Form திறங்கள். குறிப்பு அடிப்படைத் தகவல் (Basic Information) பற்றியது என்றால், எதையும் மாற்றவோ திரும்பப் பெறவோ முன் மாணவர் கையேட்டின் திருத்தம் தேவை பகுதியைப் படியுங்கள்.",
+        "bn": "জাতীয় বৃত্তি পোর্টাল খুলে My Applications-এ যান। সংশ্লিষ্ট আবেদনে Proceed বেছে Fill/Edit Application Form খুলুন। মন্তব্য মৌলিক তথ্য (Basic Information) নিয়ে হলে কিছু বদলানো বা প্রত্যাহারের আগে শিক্ষার্থী ম্যানুয়ালের ত্রুটিপূর্ণ আবেদনের অংশটি পড়ুন।"
+      }
+    },
+    "scholarship-documents": {
+      "topic": "scholarship",
+      "intents": [
+        "documents"
+      ],
+      "source": "nsp",
+      "body": {
+        "en": "The verified content does not list a separate document checklist for a scholarship correction. The remark in your application names the field that has to be corrected, and the official student manual lists the editing steps.",
+        "hi": "सत्यापित जानकारी में छात्रवृत्ति सुधार के लिए अलग दस्तावेज़ सूची नहीं है। आपके आवेदन की टिप्पणी बताती है कि कौन सी जानकारी ठीक करनी है, और आधिकारिक छात्र मैनुअल में संपादन के कदम हैं।",
+        "ta": "சரிபார்க்கப்பட்ட தகவலில் உதவித்தொகை திருத்தத்திற்கான தனி ஆவணப் பட்டியல் இல்லை. உங்கள் விண்ணப்பத்தின் குறிப்பு எந்தத் தகவலைத் திருத்த வேண்டும் என்று சொல்லும்; அதிகாரப்பூர்வ மாணவர் கையேட்டில் திருத்தும் படிகள் உள்ளன.",
+        "bn": "যাচাই করা তথ্যে বৃত্তির সংশোধনের জন্য আলাদা নথির তালিকা নেই। আপনার আবেদনের মন্তব্য কোন তথ্য ঠিক করতে হবে তা বলে, আর সরকারি শিক্ষার্থী ম্যানুয়ালে সম্পাদনার ধাপ আছে।"
+      }
+    },
+    "scholarship-rejected": {
+      "topic": "scholarship",
+      "intents": [
+        "rejected"
+      ],
+      "source": "nsphelp",
+      "body": {
+        "en": "A rejected application is not a correction case. Sign in to the official portal to read the full remark, then contact the portal helpdesk. The helpdesk page lists the email address and phone number to use.",
+        "hi": "रिजेक्टेड आवेदन सुधार का मामला नहीं है। पूरी टिप्पणी पढ़ने के लिए आधिकारिक पोर्टल में साइन इन करें, फिर पोर्टल के सहायता केंद्र से संपर्क करें। सहायता पेज पर ईमेल पता और फ़ोन नंबर दिए हैं।",
+        "ta": "நிராகரிக்கப்பட்ட விண்ணப்பம் திருத்தத்திற்கானது அல்ல. முழுக் குறிப்பைப் படிக்க அதிகாரப்பூர்வத் தளத்தில் உள்நுழைந்து, பிறகு தளத்தின் உதவி மையத்தைத் தொடர்புகொள்ளுங்கள். உதவிப் பக்கத்தில் மின்னஞ்சல் முகவரியும் தொலைபேசி எண்ணும் உள்ளன.",
+        "bn": "প্রত্যাখ্যাত আবেদন সংশোধনের বিষয় নয়। সম্পূর্ণ মন্তব্য পড়তে সরকারি পোর্টালে লগ ইন করে পোর্টালের সহায়তা কেন্দ্রে যোগাযোগ করুন। সহায়তা পৃষ্ঠায় ইমেল ঠিকানা ও ফোন নম্বর আছে।"
+      }
+    },
+    "scholarship-help": {
+      "topic": "scholarship",
+      "intents": [
+        "help"
+      ],
+      "source": "nsphelp",
+      "body": {
+        "en": "Use the official National Scholarship Portal helpdesk for scholarship problems. The page lists the helpdesk email and phone number. Have your application details with you when you contact them.",
+        "hi": "छात्रवृत्ति की समस्या के लिए राष्ट्रीय छात्रवृत्ति पोर्टल का आधिकारिक सहायता केंद्र इस्तेमाल करें। पेज पर सहायता का ईमेल और फ़ोन नंबर दिया है। संपर्क करते समय अपने आवेदन का विवरण साथ रखें।",
+        "ta": "உதவித்தொகை சிக்கலுக்கு அதிகாரப்பூர்வ தேசிய உதவித்தொகைத் தளத்தின் உதவி மையத்தைப் பயன்படுத்துங்கள். பக்கத்தில் உதவி மின்னஞ்சலும் தொலைபேசி எண்ணும் உள்ளன. தொடர்புகொள்ளும்போது விண்ணப்ப விவரங்களை வைத்திருங்கள்.",
+        "bn": "বৃত্তির সমস্যায় সরকারি জাতীয় বৃত্তি পোর্টালের সহায়তা কেন্দ্র ব্যবহার করুন। পৃষ্ঠায় সহায়তার ইমেল ও ফোন নম্বর আছে। যোগাযোগের সময় আবেদনের বিবরণ হাতের কাছে রাখুন।"
+      }
+    },
+    "scholarship-deadline": {
+      "topic": "scholarship",
+      "intents": [
+        "deadline"
+      ],
+      "source": "nspDates",
+      "body": {
+        "en": "I don’t have a verified deadline for your case. The official All Scholarships page lists the application and verification dates for each scheme; check the date there and on your own application.",
+        "hi": "आपके मामले की पक्की अंतिम तारीख मेरे पास नहीं है। आधिकारिक All Scholarships पेज पर हर योजना की आवेदन और सत्यापन तारीखें दी हैं; तारीख वहाँ और अपने आवेदन पर देखें।",
+        "ta": "உங்கள் வழக்குக்கான உறுதியான காலக்கெடு என்னிடம் இல்லை. அதிகாரப்பூர்வ All Scholarships பக்கத்தில் ஒவ்வொரு திட்டத்தின் விண்ணப்பம் மற்றும் சரிபார்ப்புத் தேதிகள் உள்ளன; தேதியை அங்கும் உங்கள் விண்ணப்பத்திலும் பாருங்கள்.",
+        "bn": "আপনার ক্ষেত্রে নিশ্চিত শেষ তারিখ আমার কাছে নেই। সরকারি All Scholarships পৃষ্ঠায় প্রতিটি প্রকল্পের আবেদন ও যাচাইয়ের তারিখ আছে; তারিখ সেখানে ও আপনার আবেদনে দেখুন।"
+      }
+    },
+    "scholarship-amount": {
+      "topic": "scholarship",
+      "intents": [
+        "amount"
+      ],
+      "source": "nspDates",
+      "body": {
+        "en": "The verified content does not state scholarship amounts. The scheme page on the official portal is where the amount for your scheme is confirmed.",
+        "hi": "सत्यापित जानकारी में छात्रवृत्ति की रकम नहीं दी है। आपकी योजना की रकम आधिकारिक पोर्टल के योजना पेज पर पुष्टि की जाती है।",
+        "ta": "சரிபார்க்கப்பட்ட தகவலில் உதவித்தொகைத் தொகை இல்லை. உங்கள் திட்டத்தின் தொகை அதிகாரப்பூர்வத் தளத்தின் திட்டப் பக்கத்தில் உறுதிசெய்யப்படுகிறது.",
+        "bn": "যাচাই করা তথ্যে বৃত্তির টাকার পরিমাণ নেই। আপনার প্রকল্পের পরিমাণ সরকারি পোর্টালের প্রকল্প পৃষ্ঠায় নিশ্চিত হয়।"
+      }
+    },
+    "scholarship-next": {
+      "topic": "scholarship",
+      "intents": [
+        "next"
+      ],
+      "source": "nsp",
+      "body": {
+        "en": "Start with the status the portal shows for your application: Defective or Rejected. Tell me which one it is, and I will walk you through the next step with the official instructions. If the status is something else, use the option for that, or ask the portal helpdesk.",
+        "hi": "अपने आवेदन पर पोर्टल जो स्थिति दिखाता है, उससे शुरू करें: डिफेक्टिव (Defective) या रिजेक्टेड (Rejected)। बताइए कौन सी है, फिर मैं आधिकारिक निर्देशों के साथ अगला कदम बताऊँगा। कोई और स्थिति हो तो उसका विकल्प चुनें या पोर्टल के सहायता केंद्र से पूछें।",
+        "ta": "உங்கள் விண்ணப்பத்தில் தளம் காட்டும் நிலையிலிருந்து தொடங்குங்கள்: Defective அல்லது Rejected. எது என்று சொல்லுங்கள்; அதிகாரப்பூர்வ வழிமுறைகளுடன் அடுத்த படியைச் சொல்கிறேன். வேறு நிலை என்றால் அந்த விருப்பத்தைத் தேர்ந்தெடுங்கள் அல்லது தளத்தின் உதவி மையத்தைக் கேளுங்கள்.",
+        "bn": "আপনার আবেদনে পোর্টাল যে অবস্থা দেখায় সেখান থেকে শুরু করুন: Defective বা Rejected। কোনটি বলুন; সরকারি নির্দেশনা সহ পরের ধাপ বলব। অন্য অবস্থা হলে সেই বিকল্প বেছে নিন বা পোর্টালের সহায়তা কেন্দ্রে জিজ্ঞাসা করুন।"
+      }
+    },
+    "pension-documents": {
+      "topic": "pension",
+      "intents": [
+        "documents"
+      ],
+      "source": "bihar",
+      "body": {
+        "en": "For Bihar’s Mukhyamantri Vriddhjan Pension Yojana, the registration form lists Aadhaar, a bank passbook, voter ID and a photo. Check what you already have and confirm the latest requirements on the official form.",
+        "hi": "बिहार की मुख्यमंत्री वृद्धजन पेंशन योजना के पंजीकरण फ़ॉर्म में आधार, बैंक पासबुक, मतदाता पहचान पत्र और फ़ोटो की सूची है। देखें कि आपके पास क्या है और ताज़ा ज़रूरतें आधिकारिक फ़ॉर्म पर पुष्टि करें।",
+        "ta": "பீகாரின் முதலமைச்சர் முதியோர் ஓய்வூதியத் திட்டத்தின் பதிவுப் படிவத்தில் ஆதார், வங்கிக் கணக்குப் புத்தகம், வாக்காளர் அட்டை, புகைப்படம் ஆகியவை உள்ளன. உங்களிடம் என்ன இருக்கிறது என்று பார்த்து, தற்போதைய தேவைகளை அதிகாரப்பூர்வப் படிவத்தில் உறுதிசெய்யுங்கள்.",
+        "bn": "বিহারের মুখ্যমন্ত্রী বার্ধক্য পেনশন যোজনার নিবন্ধন ফর্মে আধার, ব্যাংক পাসবই, ভোটার পরিচয়পত্র ও ছবি আছে। আপনার কাছে কী আছে দেখে বর্তমান প্রয়োজনীয়তা সরকারি ফর্মে নিশ্চিত করুন।"
+      }
+    },
+    "pension-help": {
+      "topic": "pension",
+      "intents": [
+        "help"
+      ],
+      "source": "biharStatus",
+      "body": {
+        "en": "For a Bihar pension application, use the official Bihar pension portal. Its status page lists a helpline for help; open the portal for the current contact details.",
+        "hi": "बिहार के पेंशन आवेदन के लिए बिहार का आधिकारिक पेंशन पोर्टल इस्तेमाल करें। उसके स्थिति पेज पर सहायता के लिए हेल्पलाइन दी है; ताज़ा संपर्क विवरण पोर्टल पर देखें।",
+        "ta": "பீகார் ஓய்வூதிய விண்ணப்பத்துக்கு பீகாரின் அதிகாரப்பூர்வ ஓய்வூதியத் தளத்தைப் பயன்படுத்துங்கள். அதன் நிலைப் பக்கத்தில் உதவிக்கான ஹெல்ப்லைன் உள்ளது; தற்போதைய தொடர்பு விவரங்களைத் தளத்தில் பாருங்கள்.",
+        "bn": "বিহারের পেনশন আবেদনের জন্য বিহারের সরকারি পেনশন পোর্টাল ব্যবহার করুন। এর অবস্থা পৃষ্ঠায় সহায়তার হেল্পলাইন আছে; বর্তমান যোগাযোগের তথ্য পোর্টালে দেখুন।"
+      }
+    },
+    "pension-deadline": {
+      "topic": "pension",
+      "intents": [
+        "deadline"
+      ],
+      "source": "biharStatus",
+      "body": {
+        "en": "I don’t have a verified deadline for this pension. The official Bihar pension portal shows your application status and any dates that apply to it; check it there.",
+        "hi": "इस पेंशन की पक्की अंतिम तारीख मेरे पास नहीं है। बिहार का आधिकारिक पेंशन पोर्टल आपके आवेदन की स्थिति और लागू तारीखें दिखाता है; वहाँ देखें।",
+        "ta": "இந்த ஓய்வூதியத்துக்கான உறுதியான காலக்கெடு என்னிடம் இல்லை. பீகாரின் அதிகாரப்பூர்வ ஓய்வூதியத் தளம் உங்கள் விண்ணப்ப நிலையையும் பொருந்தும் தேதிகளையும் காட்டும்; அங்கே பாருங்கள்.",
+        "bn": "এই পেনশনের নিশ্চিত শেষ তারিখ আমার কাছে নেই। বিহারের সরকারি পেনশন পোর্টাল আপনার আবেদনের অবস্থা ও প্রযোজ্য তারিখ দেখায়; সেখানে দেখুন।"
+      }
+    },
+    "pension-amount": {
+      "topic": "pension",
+      "intents": [
+        "amount"
+      ],
+      "source": "bihar",
+      "body": {
+        "en": "The verified content does not state a pension amount. The official Bihar pension portal is where the amount for your household is confirmed.",
+        "hi": "सत्यापित जानकारी में पेंशन की रकम नहीं दी है। आपके परिवार की रकम बिहार के आधिकारिक पेंशन पोर्टल पर पुष्टि की जाती है।",
+        "ta": "சரிபார்க்கப்பட்ட தகவலில் ஓய்வூதியத் தொகை இல்லை. உங்கள் குடும்பத்திற்கான தொகை பீகாரின் அதிகாரப்பூர்வ ஓய்வூதியத் தளத்தில் உறுதிசெய்யப்படுகிறது.",
+        "bn": "যাচাই করা তথ্যে পেনশনের পরিমাণ নেই। আপনার পরিবারের জন্য পরিমাণ বিহারের সরকারি পেনশন পোর্টালে নিশ্চিত হয়।"
+      }
+    },
+    "pension-next": {
+      "topic": "pension",
+      "intents": [
+        "next"
+      ],
+      "source": "bihar",
+      "body": {
+        "en": "This is for Bihar’s Mukhyamantri Vriddhjan Pension Yojana. First compare your documents with the official form: it lists Aadhaar, a bank passbook, voter ID and a photo. When they are ready, open the official registration form and complete the application there if the scheme applies to you.",
+        "hi": "यह बिहार की मुख्यमंत्री वृद्धजन पेंशन योजना के लिए है। पहले अपने दस्तावेज़ आधिकारिक फ़ॉर्म से मिलाएँ: उसमें आधार, बैंक पासबुक, मतदाता पहचान पत्र और फ़ोटो की सूची है। तैयार होने पर आधिकारिक पंजीकरण फ़ॉर्म खोलें और योजना लागू हो तो वहीं आवेदन पूरा करें।",
+        "ta": "இது பீகாரின் முதலமைச்சர் முதியோர் ஓய்வூதியத் திட்டத்திற்கானது. முதலில் உங்கள் ஆவணங்களை அதிகாரப்பூர்வப் படிவத்துடன் ஒப்பிடுங்கள்: அதில் ஆதார், வங்கிக் கணக்குப் புத்தகம், வாக்காளர் அட்டை, புகைப்படம் உள்ளன. தயாரானதும் அதிகாரப்பூர்வப் பதிவுப் படிவத்தைத் திறந்து, திட்டம் உங்களுக்குப் பொருந்தினால் அங்கே விண்ணப்பத்தை முடிக்கவும்.",
+        "bn": "এটি বিহারের মুখ্যমন্ত্রী বার্ধক্য পেনশন যোজনার জন্য। প্রথমে আপনার নথি সরকারি ফর্মের সঙ্গে মিলিয়ে দেখুন: সেখানে আধার, ব্যাংক পাসবই, ভোটার পরিচয়পত্র ও ছবি আছে। প্রস্তুত হলে সরকারি নিবন্ধন ফর্ম খুলে, প্রকল্প প্রযোজ্য হলে সেখানেই আবেদন সম্পূর্ণ করুন।"
+      }
+    },
+    "ration-documents": {
+      "topic": "ration",
+      "intents": [
+        "documents"
+      ],
+      "source": "nfsaPortals",
+      "body": {
+        "en": "For ration, the verified content does not list a document checklist. First confirm whether your household has an NFSA card (AAY or PHH) with your state’s ration-card service; the official NFSA directory links each state’s service.",
+        "hi": "राशन के लिए सत्यापित जानकारी में दस्तावेज़ों की सूची नहीं है। पहले अपने राज्य की राशन कार्ड सेवा से पुष्टि करें कि आपके परिवार के पास NFSA कार्ड (AAY या PHH) है या नहीं; आधिकारिक NFSA सूची हर राज्य की सेवा से जोड़ती है।",
+        "ta": "ரேஷனுக்கு சரிபார்க்கப்பட்ட தகவலில் ஆவணப் பட்டியல் இல்லை. உங்கள் குடும்பத்திடம் NFSA அட்டை (AAY அல்லது PHH) உள்ளதா என்று முதலில் உங்கள் மாநில ரேஷன் சேவையில் உறுதிசெய்யுங்கள்; அதிகாரப்பூர்வ NFSA பட்டியல் ஒவ்வொரு மாநிலச் சேவையையும் இணைக்கிறது.",
+        "bn": "রেশনের জন্য যাচাই করা তথ্যে নথির তালিকা নেই। প্রথমে আপনার রাজ্যের রেশন কার্ড পরিষেবা থেকে নিশ্চিত করুন আপনার পরিবারের NFSA কার্ড (AAY বা PHH) আছে কি না; সরকারি NFSA তালিকা প্রতিটি রাজ্যের পরিষেবা দেখায়।"
+      }
+    },
+    "ration-help": {
+      "topic": "ration",
+      "intents": [
+        "help"
+      ],
+      "source": "nfsaPortals",
+      "body": {
+        "en": "Use the official NFSA directory to find your state’s ration-card service and its contact details. The Mera Ration guide explains the One Nation One Ration Card process.",
+        "hi": "अपने राज्य की राशन कार्ड सेवा और उसके संपर्क विवरण के लिए आधिकारिक NFSA सूची देखें। मेरा राशन गाइड वन नेशन वन राशन कार्ड की प्रक्रिया समझाता है।",
+        "ta": "உங்கள் மாநில ரேஷன் அட்டை சேவையையும் அதன் தொடர்பு விவரங்களையும் அதிகாரப்பூர்வ NFSA பட்டியலில் காணுங்கள். மேரா ரேஷன் வழிகாட்டி ஒரே நாடு ஒரே ரேஷன் அட்டை முறையை விளக்குகிறது.",
+        "bn": "আপনার রাজ্যের রেশন কার্ড পরিষেবা ও যোগাযোগের তথ্য সরকারি NFSA তালিকায় দেখুন। মেরা রেশন নির্দেশিকা এক দেশ এক রেশন কার্ডের প্রক্রিয়া বোঝায়।"
+      }
+    },
+    "ration-deadline": {
+      "topic": "ration",
+      "intents": [
+        "deadline"
+      ],
+      "source": "onorc",
+      "body": {
+        "en": "I don’t have a verified deadline for this. The official ONORC FAQ and your state’s ration service list the current rules for portability.",
+        "hi": "इसकी पक्की अंतिम तारीख मेरे पास नहीं है। आधिकारिक ONORC FAQ और आपके राज्य की राशन सेवा पर पोर्टेबिलिटी के मौजूदा नियम दिए हैं।",
+        "ta": "இதற்கான உறுதியான காலக்கெடு என்னிடம் இல்லை. அதிகாரப்பூர்வ ONORC FAQ-வும் உங்கள் மாநில ரேஷன் சேவையும் தற்போதைய விதிகளைத் தெரிவிக்கின்றன.",
+        "bn": "এর নিশ্চিত শেষ তারিখ আমার কাছে নেই। সরকারি ONORC FAQ ও আপনার রাজ্যের রেশন পরিষেবায় বর্তমান নিয়ম আছে।"
+      }
+    },
+    "ration-amount": {
+      "topic": "ration",
+      "intents": [
+        "amount"
+      ],
+      "source": "meraRation",
+      "body": {
+        "en": "The verified content does not state ration quantities or amounts. The official Mera Ration guide and your state’s service list what your card covers.",
+        "hi": "सत्यापित जानकारी में राशन की मात्रा या रकम नहीं दी है। आधिकारिक मेरा राशन गाइड और आपके राज्य की सेवा बताती है कि आपके कार्ड पर क्या मिलता है।",
+        "ta": "சரிபார்க்கப்பட்ட தகவலில் ரேஷன் அளவோ தொகையோ இல்லை. அதிகாரப்பூர்வ மேரா ரேஷன் வழிகாட்டியும் உங்கள் மாநிலச் சேவையும் உங்கள் அட்டையில் என்ன கிடைக்கும் என்று தெரிவிக்கின்றன.",
+        "bn": "যাচাই করা তথ্যে রেশনের পরিমাণ বা টাকার অঙ্ক নেই। সরকারি মেরা রেশন নির্দেশিকা ও আপনার রাজ্যের পরিষেবা বলে আপনার কার্ডে কী পাওয়া যায়।"
+      }
+    },
+    "ration-next": {
+      "topic": "ration",
+      "intents": [
+        "next"
+      ],
+      "source": "nfsaPortals",
+      "body": {
+        "en": "Ration portability applies to eligible households that already have an NFSA card. First confirm your card type with your state’s ration-card service. If you have a card, use the Mera Ration guide to find an enabled Fair Price Shop and ask to use the card there.",
+        "hi": "राशन पोर्टेबिलिटी उन पात्र परिवारों पर लागू है जिनके पास NFSA कार्ड है। पहले अपने राज्य की राशन कार्ड सेवा से कार्ड का प्रकार पता करें। कार्ड हो तो मेरा राशन गाइड से सुविधा वाली उचित मूल्य दुकान खोजें और वहाँ कार्ड इस्तेमाल करने को कहें।",
+        "ta": "ரேஷன் இடமாற்ற வசதி ஏற்கெனவே NFSA அட்டை உள்ள தகுதியான குடும்பங்களுக்குப் பொருந்தும். முதலில் உங்கள் மாநில ரேஷன் அட்டை சேவையில் அட்டையின் வகையை உறுதிசெய்யுங்கள். அட்டை இருந்தால் மேரா ரேஷன் வழிகாட்டியில் அருகிலுள்ள நியாய விலைக் கடையைக் கண்டறிந்து அங்கே அட்டையைப் பயன்படுத்தக் கேளுங்கள்.",
+        "bn": "রেশন বহনযোগ্যতা তাদের জন্য প্রযোজ্য যাদের כבר NFSA কার্ড আছে। প্রথমে আপনার রাজ্যের রেশন কার্ড পরিষেবায় কার্ডের ধরন নিশ্চিত করুন। কার্ড থাকলে মেরা রেশন নির্দেশিকায় কাছের ন্যায্যমূল্যের দোকান খুঁজে সেখানে কার্ড ব্যবহারের কথা বলুন।"
+      }
+    }
+  },
+  "clarify": {
+    "source": "myscheme",
+    "body": {
+      "en": "I can help with a scholarship correction, a pension application, or ration after moving. Tell me which one this is about, and what you need to know.",
+      "hi": "मैं छात्रवृत्ति में सुधार, पेंशन आवेदन या जगह बदलने पर राशन में मदद कर सकता हूँ। बताइए यह किस बारे में है और आप क्या जानना चाहते हैं।",
+      "ta": "உதவித்தொகை திருத்தம், ஓய்வூதிய விண்ணப்பம் அல்லது இடம் மாறியபின் ரேஷன் — இவற்றில் எதற்கானது என்றும் என்ன தெரிந்துகொள்ள வேண்டும் என்றும் சொல்லுங்கள்.",
+      "bn": "বৃত্তির সংশোধন, পেনশনের আবেদন বা জায়গা বদলানোর পর রেশন — কোনটি নিয়ে এবং কী জানতে চান বলুন।"
     }
   }
 }
