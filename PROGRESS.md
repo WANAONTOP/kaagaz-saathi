@@ -2,6 +2,38 @@
 
 Working log for the Build for Bharat Round 2 build. Newest first.
 
+## 2026-12-01 — session 2: live English + Hindi answer engine
+
+### Done, verified by running
+- **Free-form answers, no key.** `dist/agent-core.mjs` (pure) + `server/agent.mjs`
+  + `POST /api/agent` compose an answer from `content/guidance.json`, in the
+  user's language, with the official source and its `lastVerified` date. The
+  answer card shows both and can hand over to the guided flow.
+- **19 curated answers + 10 intent titles** in the content file, all four
+  languages. A build error (and a unit test) rejects any answer carrying a digit
+  or `₹`, so a deadline or amount can never be invented.
+- **Optional model.** With `KAAGAZ_LLM_KEY` the same curated content is the only
+  context; a reply is accepted only as JSON with a real source id and no number,
+  otherwise the local answer is returned. No key is the default and is what CI
+  runs.
+- **Live conversation.** Interim transcripts under the microphone, mic off while
+  the app speaks, one retry in the other live language (EN ↔ HI) when a turn
+  routes nowhere, clean stop. The status read-back still runs first.
+- **Tests:** `npm test` 79 pass; `npm run test:browser` 25 pass, including the
+  new answer-card, Hindi, topic-memory, read-back and live-mode tests.
+- **Docs:** README section + environment table + test table, `.env.example`,
+  `CHANGES.md`, `docs/screenshots/answer-card.png`, `docs/screenshots/live-voice.png`.
+  CI now curls `/api/agent` in English and Hindi on the booted container and runs
+  the new browser suite.
+
+### Known gaps
+- No live-provider run of the optional model (fake endpoint only; no key in the
+  repo).
+- Answers cover the three services; anything else gets one clarifying question.
+- Hindi recognition still needs the browser's speech service; the on-device
+  model is English-only.
+- No streaming or barge-in; the answer is spoken after it is composed.
+
 ## 2026-11-30 — session 1
 
 ### Done, verified by running

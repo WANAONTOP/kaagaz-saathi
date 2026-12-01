@@ -39,6 +39,13 @@ jobs:
           curl -fsS http://localhost:3000/audio/hi/confirm-status-defective.mp3 >/dev/null
           curl -fsS http://localhost:3000/practice-notice.png >/dev/null
           curl -fsS http://localhost:3000/lookup.html >/dev/null
+          # The free-form answer endpoint, with no key and no network.
+          curl -fsS -X POST http://localhost:3000/api/agent \
+            -H 'Content-Type: application/json' \
+            -d '{"text":"What does defective mean?","lang":"en"}' | grep -F '"lastVerified"'
+          curl -fsS -X POST http://localhost:3000/api/agent \
+            -H 'Content-Type: application/json' \
+            -d '{"text":"डिफेक्टिव का मतलब क्या है?","lang":"hi"}' | grep -F '"kind":"status"'
 
       - name: Install the browser used by the tests
         run: |
@@ -56,6 +63,12 @@ jobs:
           KAAGAZ_PREVIEW_URL: http://localhost:3000/
           KAAGAZ_TEST_OUTPUT: .qa/
         run: node --test --test-reporter=spec --test-timeout=90000 tests/browser.test.mjs
+
+      - name: Free-form answers and live voice in a real browser
+        env:
+          KAAGAZ_PREVIEW_URL: http://localhost:3000/
+          KAAGAZ_TEST_OUTPUT: .qa/
+        run: node --test --test-reporter=spec --test-timeout=90000 tests/agent-browser.test.mjs
 
       # Passes on a normal machine; the headless shell on a runner has no audio
       # device, so this one is informative rather than blocking.
